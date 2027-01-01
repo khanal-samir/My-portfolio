@@ -10,7 +10,7 @@ export default async function Contributions() {
 
   return (
     <Item>
-      <section className="paper box-edge relative lg:-rotate-[0.5deg]">
+      <section className="paper box-edge lit-box relative lg:-rotate-[0.5deg]">
         <div className="px-5 py-8 sm:px-10">
           <h2 className="font-display text-4xl leading-tight text-[var(--red)]">
             A year of matches

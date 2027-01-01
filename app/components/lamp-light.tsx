@@ -16,8 +16,16 @@ export default function LampLight() {
       frame = 0;
       const match = document.getElementById("flame-point");
       const box = match?.getBoundingClientRect();
-      const x = box ? box.left : innerWidth * 0.82;
-      const y = box ? Math.min(Math.max(box.top, 90), innerHeight * 0.82) : 60;
+      let x = innerWidth * 0.82;
+      let y = 60;
+      if (box) {
+        x = box.left;
+        y = Math.min(box.top, innerHeight * 0.82);
+        // Scrolled past the match: the light comes along, down into view
+        const past = Math.min(Math.max((120 - box.top) / 500, 0), 1);
+        y = Math.max(y, 120) * (1 - past) + innerHeight * 0.5 * past;
+        x = x * (1 - past) + innerWidth * 0.6 * past;
+      }
       document.documentElement.style.setProperty("--flame-x", `${x}px`);
       document.documentElement.style.setProperty("--flame-y", `${y}px`);
     };
