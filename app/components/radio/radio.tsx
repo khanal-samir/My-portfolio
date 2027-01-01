@@ -14,6 +14,7 @@ import BodyKeys from "./body-keys";
 import Knob from "./knob";
 import MagicEye from "./magic-eye";
 import Scale from "./scale";
+import ScrollCue from "./scroll-cue";
 import { createSound, type RadioSound } from "./sound";
 import { LAST, stations } from "./stations";
 import StaticScreen from "./static-screen";
@@ -195,6 +196,7 @@ export default function Radio({ panels }: { panels: React.ReactNode[] }) {
               </section>
             ))}
           </motion.div>
+          <ScrollCue display={display} station={station} />
           {!reduced && <StaticScreen off={off} />}
           <span className="glass" aria-hidden />
         </div>
