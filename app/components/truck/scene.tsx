@@ -589,6 +589,7 @@ export default function Scene() {
   return (
     <div
       ref={sceneRef}
+      data-scene
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}

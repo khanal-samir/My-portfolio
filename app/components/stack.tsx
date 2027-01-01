@@ -67,7 +67,7 @@ export default function Stack() {
   }
 
   return (
-    <section id="stack" className="mx-auto w-full max-w-5xl scroll-mt-32 px-4">
+    <section id="stack" className="mx-auto w-full max-w-5xl scroll-mt-20 px-4">
       <div className="flex min-h-12 flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <h2 className="font-heading text-4xl leading-tight md:text-5xl">
           What I load up with

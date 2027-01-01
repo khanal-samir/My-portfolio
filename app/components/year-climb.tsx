@@ -7,7 +7,7 @@ export default async function YearClimb() {
   if (!year) return null;
 
   return (
-    <section id="year" className="scroll-mt-32 overflow-hidden">
+    <section id="year" className="scroll-mt-20 overflow-hidden">
       <div className="mx-auto max-w-5xl px-4">
         <h2 className="font-heading text-4xl leading-tight md:text-5xl">
           My year as a mountain road

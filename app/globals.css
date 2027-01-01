@@ -294,74 +294,91 @@ html.dark ::selection {
   }
 }
 
-/* The road under the top bar. It hangs below the header, so it moves nothing. */
-.route {
-  position: absolute;
-  inset: calc(100% + 3px) 0 auto;
-  overflow: hidden;
-  pointer-events: none;
-}
-.route nav {
+/* The road along the bottom of the screen, with the truck standing on it */
+.dock {
+  --truck: 96px;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 3px solid var(--ink);
+  background: var(--road);
+  color: #fff;
   visibility: hidden;
-  transform: translateY(-100%);
+  transform: translateY(calc(100% + 80px));
   transition:
-    transform 200ms var(--ease-out),
-    visibility 0s 200ms;
+    transform 220ms var(--ease-out),
+    visibility 0s 220ms;
 }
-.route[data-shown] nav {
+.dock[data-shown] {
   visibility: visible;
   transform: none;
-  pointer-events: auto;
-  transition: transform 260ms var(--ease-out);
+  transition: transform 360ms var(--ease-out);
 }
-.route-stop {
+@media (min-width: 640px) {
+  .dock {
+    --truck: 150px;
+  }
+}
+/* The page ends above the road, not under it */
+body:has(.dock)::after {
+  content: "";
+  display: block;
+  height: calc(60px + env(safe-area-inset-bottom));
+  background: var(--road);
+}
+.dock-stop {
   position: relative;
   display: flex;
   flex: 1 1 0;
   min-width: 0;
-  height: 48px;
+  height: 56px;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 4px;
-  font-size: 0.875rem;
+  padding-bottom: 8px;
+  font-size: 0.6875rem;
   font-weight: 600;
   line-height: 20px;
   white-space: nowrap;
 }
-.route-stop[aria-current] {
+.dock-stop[aria-current] {
   color: var(--paint-gold);
 }
-.route-stop:focus-visible {
+.dock-stop:focus-visible {
   outline: 3px solid var(--paint-gold);
   outline-offset: -3px;
 }
-.route-dot {
+.dock-dot {
   position: absolute;
-  top: 15px;
+  top: 13px;
   left: 50%;
   width: 10px;
-  height: 10px;
+  height: 4px;
   margin-left: -5px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--paint-gold);
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.6);
+}
+@media (min-width: 640px) {
+  .dock-stop {
+    font-size: 0.9375rem;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
-  .route-stop:hover {
+  .dock-stop:hover {
     color: var(--paint-gold);
   }
 }
-.route-truck {
+.dock-truck {
   position: absolute;
-  top: 1px;
+  bottom: calc(100% - 15px);
   left: 0;
-  pointer-events: none;
+  width: var(--truck);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
 }
-.route-truck svg {
-  transition: transform 160ms var(--ease-out);
-}
-.route-truck[data-back] svg {
-  transform: scaleX(-1);
+.dock-truck:active {
+  cursor: grabbing;
 }
 
 /* Overhead stop signs. Only the one at the current stop can be pressed. */
