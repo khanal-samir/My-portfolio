@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { experiences } from "../lib/data";
+import Manifest from "./manifest";
 import Tag from "./ui/tag";
 
 /** Seen from above, heading down the page: back through the years. */
@@ -161,6 +162,7 @@ function Stop({
             ))}
           </ul>
         </div>
+        {company === "Sync GTM" && <Manifest />}
         <div className="mt-2 flex flex-wrap gap-1.5">
           {tech.map((t) => (
             <Tag key={t}>{t}</Tag>

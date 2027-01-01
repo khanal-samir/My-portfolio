@@ -394,3 +394,143 @@ html.dark ::selection {
     opacity: 0;
   }
 }
+
+/* Loading manifest: the truck's paperwork, opened from a job on the road */
+.manifest {
+  margin-top: 12px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paint-white);
+  color: var(--ink);
+}
+.manifest-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 4px solid var(--paint-gold);
+  background: var(--truck-body);
+  color: var(--paint-white);
+}
+.manifest-top .sign {
+  color: var(--ink);
+}
+/* Rubber stamp */
+.manifest-stamp {
+  display: inline-block;
+  margin-top: 6px;
+  transform: rotate(-2deg);
+  border: 2px solid;
+  border-radius: 4px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.manifest-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 2px solid var(--ink);
+  text-align: center;
+}
+.manifest-stats > div {
+  padding: 4px;
+}
+.manifest-stats > div + div {
+  border-left: 2px dashed var(--ink);
+}
+.manifest-stats dt {
+  font-size: 12px;
+  font-weight: 600;
+}
+.manifest-stats dd {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.manifest-head,
+.manifest-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1.6fr 1fr 0.8fr;
+  align-items: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.manifest-head {
+  border-bottom: 2px solid var(--ink);
+  background: var(--paint-gold);
+  font-weight: 700;
+}
+/* Scrolling carries on to the page at either end, which is the default */
+.manifest-scroll {
+  position: relative;
+  height: 300px;
+  overflow-y: auto;
+  overflow-anchor: none;
+  border-bottom: 2px solid var(--ink);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) transparent;
+}
+.manifest-scroll:focus-visible {
+  outline-offset: -3px;
+}
+.manifest-scroll > div {
+  position: relative;
+  overflow: hidden;
+}
+.manifest-row {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30px;
+  border-bottom: 1px solid rgb(24 32 74 / 0.18);
+  white-space: nowrap;
+  contain: strict;
+}
+.manifest-row[data-odd] {
+  background: #f1e9d6;
+}
+.manifest-head span,
+.manifest-row > span {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0 6px;
+  line-height: 29px;
+}
+.manifest-head span:last-child,
+.manifest-row > span:last-child {
+  text-align: right;
+}
+.manifest-row [data-state] {
+  font-weight: 700;
+}
+.manifest-row [data-state="0"] {
+  color: var(--paint-red-deep);
+}
+.manifest-row [data-state="1"] {
+  color: var(--paint-green);
+}
+.manifest-row [data-state="2"] {
+  color: var(--paint-blue);
+}
+/* Wet paint on a cell that has just changed */
+.manifest-row i {
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--paint-gold);
+  opacity: 0;
+}
+.manifest-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 12px 12px;
+}
+.manifest-foot p {
+  flex: 1 1 12rem;
+  font-size: 13px;
+  line-height: 1.4;
+}
