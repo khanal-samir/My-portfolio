@@ -62,6 +62,8 @@ export default function Rows() {
     };
 
     const build = () => {
+      // Leaving the page resizes the box to nothing before cleanup runs
+      if (!box.isConnected) return;
       const size = Math.ceil(box.clientHeight / H) + OVER * 2;
       if (size === pool.length) return;
       inner.textContent = "";

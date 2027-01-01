@@ -45,7 +45,8 @@ export default async function Home() {
       tone: ["pink", undefined, undefined][i],
       name: title,
       short: "Project",
-      keys: `project ${p.tech.join(" ")}`,
+      alias: ["project", "projects"],
+      keys: p.tech.join(" "),
       formula: `=PROJECT("${title}")`,
       open: [0.52, 0.7],
       rest: (
@@ -101,7 +102,7 @@ export default async function Home() {
       tone: "ultra",
       name: "Samir Khanal",
       short: "Full-stack engineer",
-      keys: "about intro home name",
+      alias: ["about", "intro", "home"],
       formula: '=ABOUT("Samir Khanal")',
       open: [0.56, 0.6],
       rest: (
@@ -142,7 +143,7 @@ export default async function Home() {
       r: 0,
       name: "Photo",
       short: "Thumbs up",
-      keys: "picture avatar",
+      alias: ["picture", "avatar"],
       formula: '=IMAGE("avatar.png")',
       open: [0.42, 0.82],
       rest: (
@@ -175,7 +176,8 @@ export default async function Home() {
       r: 0,
       name: "Now",
       short: "At Dohoro",
-      keys: "current job work dohoro",
+      alias: ["current"],
+      keys: "job work dohoro",
       formula: '=NOW("Dohoro")',
       open: [0.5, 0.66],
       rest: (
@@ -207,7 +209,8 @@ export default async function Home() {
       tone: "tangerine",
       name: "Contact",
       short: "Email and resume",
-      keys: "email hire resume cv github linkedin twitter",
+      alias: ["email", "resume", "cv", "hire"],
+      keys: "github linkedin twitter",
       formula: `=MAILTO("${email}")`,
       rest: (
         <div className="face face-contact">
@@ -240,7 +243,8 @@ export default async function Home() {
       rs: 2,
       name: "Experience",
       short: `${experiences.length} roles`,
-      keys: `work jobs ${experiences.map((e) => e.company).join(" ")}`,
+      alias: ["work", "jobs", "job"],
+      keys: experiences.map((e) => e.company).join(" "),
       formula: `=EXPERIENCE("Sync GTM")`,
       open: [0.68, 0.84],
       rest: (
@@ -296,7 +300,8 @@ export default async function Home() {
       tone: "mint",
       name: "Education",
       short: "Tribhuvan University",
-      keys: "university college degree csit study",
+      alias: ["school", "university", "college", "degree"],
+      keys: "csit study",
       formula: '=EDUCATION("Tribhuvan University")',
       open: [0.48, 0.6],
       rest: (
@@ -327,7 +332,8 @@ export default async function Home() {
       tone: "ink",
       name: "100,000 rows",
       short: "Fling the table",
-      keys: "table virtualisation virtualization batch demo",
+      alias: ["rows", "table"],
+      keys: "virtualisation virtualization batch demo",
       formula: "=ROWS(1, 100000)",
       open: [0.55, 0.86],
       rest: (
@@ -369,7 +375,8 @@ export default async function Home() {
       short: year
         ? `${year.total.toLocaleString("en-US")} in the last year`
         : "On GitHub",
-      keys: "github commits activity graph",
+      alias: ["github", "commits"],
+      keys: "activity graph",
       formula: year
         ? `=SUM(contributions) returns ${year.total.toLocaleString("en-US")}`
         : "=SUM(contributions)",
@@ -421,7 +428,8 @@ export default async function Home() {
       r: 3,
       name: "Stack",
       short: `${techStack.length} tools`,
-      keys: `skills tools ${techStack.map((t) => t.name).join(" ")}`,
+      alias: ["skills", "tools"],
+      keys: techStack.map((t) => t.name).join(" "),
       formula: `=COUNTA(stack) returns ${techStack.length}`,
       open: [0.46, 0.7],
       rest: (
@@ -458,7 +466,8 @@ export default async function Home() {
       r: 2,
       name: "Blog",
       short: posts[0]?.title ?? "Notes",
-      keys: `writing posts ${posts.map((p) => p.title).join(" ")}`,
+      alias: ["posts", "writing"],
+      keys: posts.map((p) => p.title).join(" "),
       formula: `=LATEST("blog")`,
       open: [0.48, 0.62],
       rest: (
@@ -506,6 +515,7 @@ export default async function Home() {
       r: 2,
       name: "Pull",
       short: "A rubber toy",
+      alias: ["toy"],
       keys: "stretch rubber play fun",
       formula: '=STRETCH("pull")',
       rest: (
@@ -523,7 +533,7 @@ export default async function Home() {
       r: 3,
       name: "Fill colour",
       short: "Paint A1",
-      keys: "paint theme colour color",
+      alias: ["paint", "colour", "color"],
       formula: "=FILL(A1)",
       rest: (
         <div className="face">

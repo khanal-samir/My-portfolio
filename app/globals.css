@@ -203,6 +203,12 @@ a {
   font-style: italic;
   font-weight: 700;
 }
+.bar-box {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+}
 .bar-fx input {
   width: 100%;
   height: 100%;
@@ -217,20 +223,29 @@ a {
 }
 #jump-list {
   position: absolute;
-  top: calc(100% + 1px);
+  top: 100%;
   left: 0;
-  width: min(420px, 100vw);
-  max-height: min(420px, 70vh);
+  width: min(440px, 100%);
+  max-height: min(440px, 70vh);
   overflow-y: auto;
   background: var(--cell);
-  border: 1px solid var(--line);
-  box-shadow: 8px 8px 0 color-mix(in srgb, var(--ultra) 30%, transparent);
+  border: 2px solid var(--ink);
+  box-shadow: 0 18px 40px rgb(15 10 45 / 0.35);
+}
+/* Step the sheet back while the list is open */
+.bar:has(input:focus) ~ .sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgb(23 18 58 / 0.45);
+  pointer-events: none;
 }
 #jump-list li {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 9px 16px;
+  padding: 9px 10px;
   cursor: pointer;
 }
 #jump-list li span:last-child {
@@ -975,25 +990,70 @@ html:not(.js)
   .sheet[data-live] .opener:focus-visible {
     outline-width: 2px;
   }
+  /* Short entries get type sized to the opened cell */
+  .sheet[data-live]
+    .cell:is([data-cell="about"], [data-cell="education"])
+    .full-scroll {
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet[data-live]
+    .cell:is([data-cell="about"], [data-cell="education"])
+    .full
+    h2 {
+    font-size: min(9cqw, 13cqh);
+  }
+  .sheet[data-live]
+    .cell:is([data-cell="about"], [data-cell="education"])
+    .full
+    p {
+    max-width: none;
+  }
+  .sheet[data-live] .cell[data-cell="about"] .full p.lead {
+    margin-top: auto;
+    font-size: clamp(19px, min(3cqw, 4.8cqh), 30px);
+    line-height: 1.35;
+  }
+  .sheet[data-live] .cell[data-cell="about"] .full h2 + p.lead {
+    font-size: clamp(24px, min(4.6cqw, 7.2cqh), 46px);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+  }
+  .sheet[data-live] .cell[data-cell="education"] .full h3 {
+    margin-top: auto;
+    font-size: clamp(32px, min(10cqw, 15cqh), 84px);
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .sheet[data-live] .cell[data-cell="education"] .full p.lead {
+    font-size: clamp(20px, min(4.4cqw, 6.4cqh), 34px);
+    line-height: 1.25;
+  }
+  .sheet[data-live] .cell[data-cell="education"] .full p.note {
+    font-size: 17px;
+  }
+  .sheet[data-live] .cell[data-cell="education"] .full p:last-child {
+    margin-top: auto;
+    font-size: clamp(16px, min(3cqw, 4.4cqh), 22px);
+  }
   .sheet[data-live] .cell[data-cell="experience"] .full-scroll {
     container-type: inline-size;
   }
   .sheet[data-live] .jobs h3 {
-    font-size: 17px;
+    font-size: 19px;
   }
   .sheet[data-live] .jobs p,
-  .sheet[data-live] .jobs p.note,
   .sheet[data-live] .jobs .bullets {
-    margin-top: 7px;
-    font-size: 13px;
-    line-height: 1.42;
-  }
-  .sheet[data-live] .jobs .tags {
     margin-top: 10px;
+    font-size: 15.5px;
+    line-height: 1.5;
   }
-  .sheet[data-live] .jobs .tags li {
-    padding: 0 7px;
-    font-size: 11.5px;
+  .sheet[data-live] .jobs p.note {
+    font-size: 14px;
   }
   /* The table takes whatever height the opened cell has */
   .sheet[data-live] .cell[data-cell="rows"] .full-scroll {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -12,6 +13,7 @@ import {
 } from "react";
 import { Maximize2, X } from "lucide-react";
 import ThemeToggle from "../theme-toggle";
+import { search, type Target } from "./search";
 import { email } from "@/app/lib/data";
 
 export type CellDef = {
@@ -26,6 +28,8 @@ export type CellDef = {
   /** One line shown when the cell is squeezed */
   short: string;
   formula: string;
+  /** Other names the formula bar should answer to */
+  alias?: string[];
   /** Extra words the formula bar should match */
   keys?: string;
   rest: ReactNode;
@@ -40,6 +44,16 @@ const MIN_COL = 136;
 const MIN_ROW = 78;
 const STIFF = 230;
 const DAMP = 24;
+
+const allProjects: Target = {
+  id: "all-projects",
+  name: "All projects",
+  short: "Every project",
+  at: "/projects",
+  formula: "=PROJECTS()",
+  alias: ["projects", "project"],
+  href: "/projects",
+};
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 const letter = (c: number) => "ABCDE"[c];
@@ -486,24 +500,21 @@ function FormulaBar({
   const [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
 
-  const q = (query ?? "")
-    .toLowerCase()
-    .replace(/^=/, "")
-    .replace(/[()"]/g, " ")
-    .trim();
-  const words = q.split(/\s+/).filter(Boolean);
-  const matches = cells.filter((d) => {
-    const hay =
-      `${d.name} ${d.short} ${d.keys ?? ""} ${d.formula} ${addr(d)}`.toLowerCase();
-    return words.every((w) => hay.includes(w));
-  });
+  const router = useRouter();
+
+  const targets: Target[] = [
+    ...cells.map((d) => ({ ...d, at: addr(d) })),
+    allProjects,
+  ];
+  const matches = search(targets, query ?? "");
   const editing = query !== null;
 
-  const jump = (d?: CellDef) => {
-    if (!d) return;
+  const jump = (t?: Target) => {
+    if (!t) return;
     setQuery(null);
     input.current?.blur();
-    onJump(d);
+    if (t.href) return router.push(t.href);
+    onJump(cells.find((d) => d.id === t.id)!);
   };
 
   useEffect(() => {
@@ -526,65 +537,69 @@ function FormulaBar({
         <span aria-hidden className="fx">
           fx
         </span>
-        <input
-          ref={input}
-          role="combobox"
-          aria-label="Formula bar. Type a section name and press Enter to jump to it."
-          aria-expanded={editing}
-          aria-controls="jump-list"
-          aria-autocomplete="list"
-          aria-activedescendant={
-            editing && matches[at] ? `jump-${matches[at].id}` : undefined
-          }
-          autoComplete="off"
-          spellCheck={false}
-          value={query ?? selected.formula}
-          onFocus={() => {
-            setQuery("");
-            setAt(0);
-          }}
-          onBlur={() => setQuery(null)}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setAt(0);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") {
-              e.preventDefault();
-              setAt((a) => Math.min(matches.length - 1, a + 1));
-            } else if (e.key === "ArrowUp") {
-              e.preventDefault();
-              setAt((a) => Math.max(0, a - 1));
-            } else if (e.key === "Enter") {
-              jump(matches[at]);
-            } else if (e.key === "Escape") {
-              e.preventDefault();
-              input.current?.blur();
+        <div className="bar-box">
+          <input
+            ref={input}
+            role="combobox"
+            aria-label="Formula bar. Type a section name and press Enter to jump to it."
+            aria-expanded={editing}
+            aria-controls="jump-list"
+            aria-autocomplete="list"
+            aria-activedescendant={
+              editing && matches[at] ? `jump-${matches[at].id}` : undefined
             }
-          }}
-          placeholder="Type a section, then Enter"
-        />
-        <ul id="jump-list" role="listbox" hidden={!editing}>
-          {matches.map((d, i) => (
-            <li
-              key={d.id}
-              id={`jump-${d.id}`}
-              role="option"
-              aria-selected={i === at}
-              onPointerDown={(e) => {
+            autoComplete="off"
+            spellCheck={false}
+            value={query ?? selected.formula}
+            onFocus={() => {
+              setQuery("");
+              setAt(0);
+            }}
+            onBlur={() => setQuery(null)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setAt(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") {
                 e.preventDefault();
-                jump(d);
-              }}
-              onPointerMove={() => setAt(i)}
-            >
-              <span>{d.name}</span>
-              <span>{addr(d)}</span>
-            </li>
-          ))}
-          {matches.length === 0 && (
-            <li className="none">No section by that name. Try “experience”.</li>
-          )}
-        </ul>
+                setAt((a) => Math.min(matches.length - 1, a + 1));
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setAt((a) => Math.max(0, a - 1));
+              } else if (e.key === "Enter") {
+                jump(matches[at]);
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                input.current?.blur();
+              }
+            }}
+            placeholder="Type a section, then Enter"
+          />
+          <ul id="jump-list" role="listbox" hidden={!editing}>
+            {matches.map((d, i) => (
+              <li
+                key={d.id}
+                id={`jump-${d.id}`}
+                role="option"
+                aria-selected={i === at}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  jump(d);
+                }}
+                onPointerMove={() => setAt(i)}
+              >
+                <span>{d.name}</span>
+                <span>{d.at}</span>
+              </li>
+            ))}
+            {matches.length === 0 && (
+              <li className="none">
+                No section by that name. Try “experience”.
+              </li>
+            )}
+          </ul>
+        </div>
       </div>
       <nav aria-label="Site">
         <Link href="/projects">Projects</Link>
