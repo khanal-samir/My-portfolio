@@ -5,7 +5,6 @@ import { getProjectBySlug, getAllProjects } from "../../lib/mdx";
 import { notFound } from "next/navigation";
 import BackLink from "../../components/ui/back-link";
 import PrevNext from "../../components/ui/prev-next";
-import Stripe from "../../components/ui/stripe";
 import Tag from "../../components/ui/tag";
 import type { Metadata } from "next";
 
@@ -37,17 +36,17 @@ export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
     p ? { href: `/projects/${p.slug}`, title: p.title } : null;
 
   return (
-    <article className="-mx-4">
+    <article className="mx-auto max-w-3xl pb-16 pt-6">
       <BackLink href="/projects" label="All projects" />
 
       <header className="line-b px-4 pb-6 pt-4">
-        <p className="font-mono text-xs text-[hsl(var(--muted-foreground))]">
-          {String(i + 1).padStart(2, "0")} · {project.type}
+        <p className="text-sm text-[hsl(var(--muted-foreground))]">
+          {project.type} project
         </p>
-        <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-[hsl(var(--foreground))] md:text-4xl">
+        <h1 className="mt-2 font-heading text-4xl leading-tight text-[hsl(var(--foreground))] md:text-5xl">
           {project.title}
         </h1>
-        <p className="mt-3 text-[15px] leading-7 text-[hsl(var(--muted-foreground))]">
+        <p className="mt-3 text-[17px] leading-8 text-[hsl(var(--muted-foreground))]">
           {project.description}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
@@ -97,15 +96,12 @@ export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
       )}
 
       <div className="flex flex-col gap-8 px-4 py-8">
-        {project.sections.map((section, n) => (
+        {project.sections.map((section) => (
           <section key={section.title} className="flex flex-col gap-2">
             <h2 className="flex items-baseline gap-3 font-heading text-xl font-semibold text-[hsl(var(--foreground))]">
-              <span className="font-mono text-xs font-normal text-[hsl(var(--muted-foreground))]">
-                {String(n + 1).padStart(2, "0")}
-              </span>
               {section.title}
             </h2>
-            <p className="text-[15px] leading-7 text-[hsl(var(--muted-foreground))]">
+            <p className="text-[17px] leading-8 text-[hsl(var(--muted-foreground))]">
               {section.content}
             </p>
             {section.image && (
@@ -122,7 +118,6 @@ export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
       </div>
 
       <PrevNext prev={link(all[i - 1])} next={link(all[i + 1])} />
-      <Stripe />
     </article>
   );
 }

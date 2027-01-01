@@ -3,7 +3,6 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { getAllBlogs, getBlogBySlug } from "../../lib/mdx";
 import BackLink from "../../components/ui/back-link";
 import PrevNext from "../../components/ui/prev-next";
-import Stripe from "../../components/ui/stripe";
 import Tag from "../../components/ui/tag";
 import type { Metadata } from "next";
 import type { ComponentPropsWithoutRef } from "react";
@@ -48,19 +47,19 @@ const mdxComponents = {
   ),
   p: (props: ComponentPropsWithoutRef<"p">) => (
     <p
-      className="mt-4 text-[15px] leading-8 text-[hsl(var(--muted-foreground))]"
+      className="mt-4 text-[17px] leading-8 text-[hsl(var(--muted-foreground))]"
       {...props}
     />
   ),
   ul: (props: ComponentPropsWithoutRef<"ul">) => (
     <ul
-      className="mt-4 flex list-disc flex-col gap-2 pl-5 text-[15px] leading-7 text-[hsl(var(--muted-foreground))] marker:text-[hsl(var(--accent))]"
+      className="mt-4 flex list-disc flex-col gap-2 pl-5 text-[17px] leading-8 text-[hsl(var(--muted-foreground))] marker:text-[hsl(var(--accent))]"
       {...props}
     />
   ),
   ol: (props: ComponentPropsWithoutRef<"ol">) => (
     <ol
-      className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-[15px] leading-7 text-[hsl(var(--muted-foreground))] marker:text-[hsl(var(--accent))]"
+      className="mt-4 flex list-decimal flex-col gap-2 pl-5 text-[17px] leading-8 text-[hsl(var(--muted-foreground))] marker:text-[hsl(var(--accent))]"
       {...props}
     />
   ),
@@ -109,18 +108,18 @@ export default function BlogDetailPage({ params }: BlogDetailPageProps) {
     p ? { href: `/blog/${p.slug}`, title: p.title } : null;
 
   return (
-    <article className="-mx-4">
+    <article className="mx-auto max-w-3xl pb-16 pt-6">
       <BackLink href="/blog" label="All posts" />
 
       <header className="line-b px-4 pb-6 pt-4">
-        <p className="font-mono text-xs text-[hsl(var(--muted-foreground))]">
-          {formatDate(post.date)} · {post.readTime}
+        <p className="text-sm text-[hsl(var(--muted-foreground))]">
+          {formatDate(post.date)}, {post.readTime}
         </p>
-        <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-[hsl(var(--foreground))] md:text-4xl">
+        <h1 className="mt-2 font-heading text-4xl leading-tight text-[hsl(var(--foreground))] md:text-5xl">
           {post.title}
         </h1>
         {post.description && (
-          <p className="mt-3 text-[15px] leading-7 text-[hsl(var(--muted-foreground))]">
+          <p className="mt-3 text-[17px] leading-8 text-[hsl(var(--muted-foreground))]">
             {post.description}
           </p>
         )}
@@ -136,7 +135,6 @@ export default function BlogDetailPage({ params }: BlogDetailPageProps) {
       </div>
 
       <PrevNext prev={link(all[i + 1])} next={link(all[i - 1])} />
-      <Stripe />
     </article>
   );
 }

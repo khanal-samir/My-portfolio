@@ -1,25 +1,13 @@
-import HandNote from "./hand-note";
-
 export default function SectionHeading({
-  eyebrow,
   title,
-  count,
+  as: Heading = "h2",
 }: {
-  eyebrow: string;
   title: string;
-  count?: number;
+  as?: "h1" | "h2";
 }) {
   return (
-    <div className="relative px-4 pb-1 pt-5">
-      <HandNote>{eyebrow}</HandNote>
-      <h2 className="font-heading text-3xl font-bold tracking-tight text-[hsl(var(--foreground))]">
-        {title}
-        {count !== undefined && (
-          <sup className="ml-1 font-mono text-sm font-normal text-[hsl(var(--accent))]">
-            ({count})
-          </sup>
-        )}
-      </h2>
-    </div>
+    <Heading className="px-4 pb-3 pt-5 font-heading text-4xl leading-tight text-[hsl(var(--foreground))] md:text-5xl">
+      {title}
+    </Heading>
   );
 }

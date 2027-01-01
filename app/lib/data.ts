@@ -186,21 +186,3 @@ export const education = {
   description:
     "Pursuing a comprehensive education in computer science, covering core concepts such as algorithms, data structures, software engineering, and database systems. Engaging in projects and coursework that emphasize practical application of programming skills and problem-solving abilities.",
 } as const;
-
-export const footerSocials = [
-  {
-    name: "GitHub",
-    icon: FaGithub,
-    href: "https://github.com/khanal-samir",
-  },
-  {
-    name: "LinkedIn",
-    icon: FaLinkedin,
-    href: "https://www.linkedin.com/in/samir-khanal-713b68281/",
-  },
-  {
-    name: "X (Twitter)",
-    icon: FaXTwitter,
-    href: "https://x.com/samir__dev",
-  },
-] as const;

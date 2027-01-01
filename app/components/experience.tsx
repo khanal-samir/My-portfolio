@@ -1,27 +1,109 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronsDownUp, ChevronsUpDown, CodeXml } from "lucide-react";
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { experiences } from "../lib/data";
-import SectionHeading from "./ui/section-heading";
 import Tag from "./ui/tag";
+
+/** Seen from above, heading down the page: back through the years. */
+function TruckFromAbove() {
+  return (
+    <svg viewBox="0 0 40 84" className="w-8 md:w-10" aria-hidden>
+      <path
+        d="M8 74 2 84h12Zm24 0-6 10h12Z"
+        fill="#ffe9a8"
+        style={{ opacity: "var(--night)" }}
+      />
+      <rect
+        x="3"
+        y="2"
+        width="34"
+        height="52"
+        rx="3"
+        fill="var(--paint-red)"
+        stroke="var(--ink)"
+        strokeWidth="2.5"
+      />
+      <rect
+        x="8"
+        y="7"
+        width="24"
+        height="42"
+        rx="2"
+        fill="var(--paint-blue)"
+        stroke="var(--paint-gold)"
+        strokeWidth="2.5"
+      />
+      <path
+        d="M20 17v22M14 33l6 7 6-7"
+        fill="none"
+        stroke="var(--paint-gold)"
+        strokeWidth="3"
+      />
+      <rect
+        x="5"
+        y="56"
+        width="30"
+        height="20"
+        rx="4"
+        fill="var(--paint-gold)"
+        stroke="var(--ink)"
+        strokeWidth="2.5"
+      />
+      <path
+        d="M8 67h24l-2 6H10Z"
+        fill="#bfe3ee"
+        stroke="var(--ink)"
+        strokeWidth="1.5"
+      />
+    </svg>
+  );
+}
+
+/** Roadside kilometre stone carrying the start date */
+function Stone({ month, year }: { month: string; year: string }) {
+  return (
+    <div
+      aria-hidden
+      className="flex h-[84px] w-[62px] shrink-0 flex-col overflow-hidden rounded-t-full border-[3px] border-solid border-[var(--ink)] bg-[var(--paint-white)] text-center text-[var(--ink)]"
+    >
+      <span className="h-7 border-b-[3px] border-solid border-[var(--ink)] bg-[var(--paint-gold)]" />
+      <span className="flex flex-1 flex-col justify-center font-heading leading-none">
+        <span className="text-sm">{month}</span>
+        <span className="text-lg">{year}</span>
+      </span>
+    </div>
+  );
+}
 
 export default function Experience() {
   return (
-    <section>
-      <SectionHeading
-        eyebrow="where I've worked"
-        title="Experience"
-        count={experiences.length}
-      />
-      {experiences.map((exp) => (
-        <ExperienceItem key={exp.company} {...exp} />
-      ))}
+    <section className="mx-auto w-full max-w-5xl px-4">
+      <h2 className="font-heading text-4xl leading-tight md:text-5xl">
+        The road so far
+      </h2>
+      <div className="mt-8 grid grid-cols-[44px_1fr] gap-4 md:grid-cols-[72px_1fr] md:gap-8">
+        <div className="relative rounded-lg bg-[var(--road)]">
+          <div
+            aria-hidden
+            className="absolute inset-y-3 left-1/2 w-1 -translate-x-1/2 bg-[repeating-linear-gradient(var(--paint-white)_0_26px,transparent_26px_52px)] opacity-70"
+          />
+          {/* Sticky positioning does the driving: the road scrolls, the truck holds */}
+          <div className="sticky top-[38vh] flex justify-center py-3">
+            <TruckFromAbove />
+          </div>
+        </div>
+        <ol className="flex flex-col gap-12 py-4">
+          {experiences.map((exp) => (
+            <Stop key={exp.company} {...exp} />
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
 
-function ExperienceItem({
+function Stop({
   role,
   company,
   duration,
@@ -31,68 +113,57 @@ function ExperienceItem({
   bullets,
   tech,
 }: (typeof experiences)[number]) {
-  const [expanded, setExpanded] = useState(false);
-  const Chevron = expanded ? ChevronsDownUp : ChevronsUpDown;
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const [month, year] = duration.split(" ");
 
   return (
-    <div className="px-4 py-4">
-      <div className="flex items-center gap-3">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded bg-[hsl(var(--accent))] font-heading text-xs font-bold text-[hsl(var(--accent-foreground))]">
-          {company[0]}
-        </span>
-        <a
-          href={website}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-heading text-lg font-semibold text-[hsl(var(--foreground))] underline-offset-4 transition-colors hover:text-[hsl(var(--accent))]"
-        >
-          {company}
-        </a>
-      </div>
-
-      <div className="relative mt-3 pl-9 before:absolute before:bottom-0 before:left-3 before:top-8 before:w-px before:bg-[hsl(var(--border))]">
-        <button
-          onClick={() => setExpanded(!expanded)}
-          aria-expanded={expanded}
-          className="group -ml-9 flex w-[calc(100%+2.25rem)] cursor-pointer items-start gap-3 text-left"
-        >
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-solid border-[hsl(var(--border))] bg-[hsl(var(--muted))]/60 text-[hsl(var(--muted-foreground))]">
-            <CodeXml className="size-3.5" />
-          </span>
-          <span className="flex-1">
-            <span className="block font-medium text-[hsl(var(--foreground))]">
-              {role}
-            </span>
-            <span className="mt-0.5 block font-mono text-xs text-[hsl(var(--muted-foreground))]">
-              {type} <span className="opacity-40">|</span> {duration}
-            </span>
-          </span>
-          <Chevron className="mt-0.5 size-4 shrink-0 text-[hsl(var(--muted-foreground))] transition-colors group-hover:text-[hsl(var(--accent))]" />
-        </button>
-
-        <p className="mt-3 text-sm leading-6 text-[hsl(var(--muted-foreground))]">
-          {description}
+    <li className="flex flex-col gap-4 sm:flex-row md:gap-6">
+      <Stone month={month.slice(0, 3)} year={year} />
+      <div className="min-w-0">
+        <h3 className="font-heading text-2xl leading-tight">
+          {role},{" "}
+          <a
+            href={website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-[hsl(var(--accent))] decoration-2 underline-offset-4 transition-colors duration-150 hover:text-[hsl(var(--accent))]"
+          >
+            {company}
+          </a>
+        </h3>
+        <p className="mt-1 text-[hsl(var(--muted-foreground))]">
+          {duration}, {type.toLowerCase()}
         </p>
-        <div
-          className={`grid transition-all duration-300 ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+        <p className="mt-3 max-w-[65ch] leading-7">{description}</p>
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls={id}
+          className="mt-2 inline-flex items-center gap-1.5 py-1.5 font-semibold text-[hsl(var(--accent))]"
         >
-          <ul className="flex list-disc flex-col gap-1.5 overflow-hidden pl-4 marker:text-[hsl(var(--accent))]">
-            {bullets.map((bullet) => (
-              <li
-                key={bullet}
-                className="text-sm leading-6 text-[hsl(var(--muted-foreground))] first:mt-2"
-              >
-                {bullet}
+          {open ? "Hide what I worked on" : "See what I worked on"}
+          <ChevronDown
+            className={`size-4 transition-transform duration-200 ease-out ${open ? "rotate-180" : ""}`}
+            aria-hidden
+          />
+        </button>
+        <div id={id} className="expander" data-open={open}>
+          <ul className="flex max-w-[65ch] list-disc flex-col gap-1.5 overflow-hidden pl-5 marker:text-[hsl(var(--accent))]">
+            {bullets.map((b) => (
+              <li key={b} className="leading-7 first:mt-1 last:mb-2">
+                {b}
               </li>
             ))}
           </ul>
         </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-2 flex flex-wrap gap-1.5">
           {tech.map((t) => (
             <Tag key={t}>{t}</Tag>
           ))}
         </div>
       </div>
-    </div>
+    </li>
   );
 }

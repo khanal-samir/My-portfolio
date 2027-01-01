@@ -5,8 +5,8 @@ import { Moon, Sun } from "lucide-react";
 import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 
-export default function FloatingThemeToggle() {
-  const { theme, setTheme } = useTheme();
+export default function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -14,7 +14,7 @@ export default function FloatingThemeToggle() {
     setMounted(true);
   }, []);
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
 
   const toggleTheme = useCallback(() => {
     const button = buttonRef.current;
@@ -32,7 +32,10 @@ export default function FloatingThemeToggle() {
 
     const newTheme = isDark ? "light" : "dark";
 
-    if (typeof document.startViewTransition !== "function") {
+    if (
+      typeof document.startViewTransition !== "function" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       setTheme(newTheme);
       return;
     }
@@ -55,7 +58,7 @@ export default function FloatingThemeToggle() {
           },
           {
             duration: 400,
-            easing: "ease-in-out",
+            easing: "cubic-bezier(0.77, 0, 0.175, 1)",
             pseudoElement: "::view-transition-new(root)",
           },
         );
@@ -63,31 +66,21 @@ export default function FloatingThemeToggle() {
     }
   }, [isDark, setTheme]);
 
-  if (!mounted) {
-    return (
-      <button
-        type="button"
-        className="fixed bottom-6 right-6 z-50 flex size-11 items-center justify-center rounded-full border border-solid border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-lg transition-transform duration-150 hover:scale-110 cursor-pointer"
-      >
-        <Sun className="size-5" />
-        <span className="sr-only">Toggle theme</span>
-      </button>
-    );
-  }
-
   return (
     <button
       type="button"
       ref={buttonRef}
       onClick={toggleTheme}
-      className="fixed bottom-6 right-6 z-50 flex size-11 items-center justify-center rounded-full border border-solid border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-lg transition-transform duration-150 hover:scale-110 cursor-pointer"
+      aria-label={
+        mounted && isDark ? "Switch to daytime" : "Switch to night driving"
+      }
+      className="-mr-2 flex size-10 items-center justify-center rounded-full transition-[transform,color] duration-150 ease-out hover:text-[hsl(var(--accent))] active:scale-95"
     >
-      {isDark ? (
-        <Sun className="size-5 text-[hsl(var(--foreground))]" />
+      {mounted && isDark ? (
+        <Sun className="size-5" aria-hidden />
       ) : (
-        <Moon className="size-5 text-[hsl(var(--foreground))]" />
+        <Moon className="size-5" aria-hidden />
       )}
-      <span className="sr-only">Toggle theme</span>
     </button>
   );
 }
