@@ -1,11 +1,10 @@
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import { getProjectBySlug, getAllProjects } from "../../lib/mdx";
 import { notFound } from "next/navigation";
-import BackLink from "../../components/ui/back-link";
-import PrevNext from "../../components/ui/prev-next";
-import Tag from "../../components/ui/tag";
+import Pager from "../../components/pager";
 import type { Metadata } from "next";
 
 interface ProjectDetailPageProps {
@@ -36,35 +35,30 @@ export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
     p ? { href: `/projects/${p.slug}`, title: p.title } : null;
 
   return (
-    <article className="mx-auto max-w-3xl pb-16 pt-6">
-      <BackLink href="/projects" label="All projects" />
+    <article className="page">
+      <Link href="/projects" className="back">
+        <ArrowLeft size={16} /> All projects
+      </Link>
 
-      <header className="line-b px-4 pb-6 pt-4">
-        <p className="text-sm text-[hsl(var(--muted-foreground))]">
-          {project.type} project
-        </p>
-        <h1 className="mt-2 font-heading text-4xl leading-tight text-[hsl(var(--foreground))] md:text-5xl">
-          {project.title}
-        </h1>
-        <p className="mt-3 text-[17px] leading-8 text-[hsl(var(--muted-foreground))]">
-          {project.description}
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          {project.status && <Tag>{project.status}</Tag>}
+      <header className="head" data-tone="pink">
+        <h1>{project.title}</h1>
+        <p>{project.description}</p>
+        <ul className="tags">
+          <li>{project.status ?? `${project.type} project`}</li>
           {project.tech.map((t) => (
-            <Tag key={t}>{t}</Tag>
+            <li key={t}>{t}</li>
           ))}
-        </div>
+        </ul>
         {(project.github || project.live) && (
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="actions">
             {project.github && (
               <a
                 href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md bg-[hsl(var(--foreground))] px-3 py-1.5 text-sm font-medium text-[hsl(var(--background))] transition-opacity duration-150 hover:opacity-85"
+                className="btn btn-solid"
               >
-                <FaGithub className="size-4" />
+                <FaGithub size={16} />
                 View source
               </a>
             )}
@@ -73,9 +67,9 @@ export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
                 href={project.live}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md border border-solid border-[hsl(var(--border))] px-3 py-1.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors duration-150 hover:bg-[hsl(var(--muted))]"
+                className="btn"
               >
-                <ArrowUpRight className="size-4" />
+                <ArrowUpRight size={16} />
                 Live demo
               </a>
             )}
@@ -84,40 +78,33 @@ export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
       </header>
 
       {project.image && (
-        <div className="line-b p-3">
-          <Image
-            src={project.image}
-            alt={project.title}
-            width={1200}
-            height={630}
-            className="w-full rounded-lg border border-solid border-[hsl(var(--border))] object-cover"
-          />
-        </div>
+        <Image
+          src={project.image}
+          alt={project.title}
+          width={1200}
+          height={630}
+          className="h-auto w-full"
+        />
       )}
 
-      <div className="flex flex-col gap-8 px-4 py-8">
+      <div className="prose-cell">
         {project.sections.map((section) => (
-          <section key={section.title} className="flex flex-col gap-2">
-            <h2 className="flex items-baseline gap-3 font-heading text-xl font-semibold text-[hsl(var(--foreground))]">
-              {section.title}
-            </h2>
-            <p className="text-[17px] leading-8 text-[hsl(var(--muted-foreground))]">
-              {section.content}
-            </p>
+          <section key={section.title}>
+            <h2>{section.title}</h2>
+            <p>{section.content}</p>
             {section.image && (
               <Image
                 src={section.image}
                 alt={`${project.title} - ${section.title}`}
                 width={1200}
                 height={675}
-                className="mt-2 w-full rounded-lg border border-solid border-[hsl(var(--border))]"
               />
             )}
           </section>
         ))}
       </div>
 
-      <PrevNext prev={link(all[i - 1])} next={link(all[i + 1])} />
+      <Pager prev={link(all[i - 1])} next={link(all[i + 1])} />
     </article>
   );
 }

@@ -1,29 +1,14 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Mukta, Yatra_One } from "next/font/google";
+import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/app/components/navbar";
 import Footer from "@/app/components/footer";
 import ThemeProvider from "@/app/providers";
 
-// Yatra One is drawn from hand-painted Indian railway signs, and covers
-// Devanagari and Latin in the same hand.
-const yatra = Yatra_One({
-  subsets: ["latin", "devanagari"],
-  weight: "400",
-  variable: "--font-heading",
-  display: "swap",
-});
-
-const mukta = Mukta({
-  subsets: ["latin", "devanagari"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-mono",
+  axes: ["opsz", "wdth"],
+  variable: "--font-sans",
   display: "swap",
 });
 
@@ -40,9 +25,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${yatra.variable} ${mukta.variable} ${jetbrainsMono.variable} font-body relative min-h-screen overflow-x-clip text-[17px] antialiased`}
-      >
+      <head>
+        {/* Lets CSS draw the resting grid before React wakes up */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
+        />
+      </head>
+      <body className={bricolage.variable}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

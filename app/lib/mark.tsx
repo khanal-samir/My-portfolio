@@ -1,18 +1,26 @@
 import { ImageResponse } from "next/og";
 
-// "SK" in Yatra One (the sign-painter heading font) on truck red, for favicons
-async function loadSignFont() {
-  const css = await (
-    await fetch("https://fonts.googleapis.com/css2?family=Yatra+One&text=SK")
-  ).text();
-  const url = css.match(
-    /src: url\((.+?)\) format\('(opentype|truetype)'\)/,
-  )?.[1];
-  if (!url) throw new Error("Yatra One font file not found");
-  return (await fetch(url)).arrayBuffer();
-}
-
-export async function renderMark(px: number, radius: number) {
+// A tiny grid with one stretched cell, for favicons
+export function renderMark(px: number, radius: number) {
+  const u = px / 16;
+  const block = (
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+    background: string,
+  ) => (
+    <div
+      style={{
+        position: "absolute",
+        left: left * u,
+        top: top * u,
+        width: width * u,
+        height: height * u,
+        background,
+      }}
+    />
+  );
   return new ImageResponse(
     (
       <div
@@ -20,22 +28,17 @@ export async function renderMark(px: number, radius: number) {
           width: "100%",
           height: "100%",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#d6303c",
-          color: "#ffc145",
+          position: "relative",
+          background: "#17123a",
           borderRadius: radius,
-          fontFamily: "Yatra One",
-          fontSize: px * 0.62,
         }}
       >
-        SK
+        {block(2, 2, 8, 8, "#3d3ff0")}
+        {block(11, 2, 3, 8, "#ff9ccf")}
+        {block(2, 11, 8, 3, "#9debd0")}
+        {block(11, 11, 3, 3, "#ff7a2f")}
       </div>
     ),
-    {
-      width: px,
-      height: px,
-      fonts: [{ name: "Yatra One", data: await loadSignFont(), weight: 400 }],
-    },
+    { width: px, height: px },
   );
 }

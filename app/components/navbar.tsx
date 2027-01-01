@@ -2,52 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navLinks } from "../lib/data";
+import { email, navLinks } from "../lib/data";
 import ThemeToggle from "./theme-toggle";
-
-const item =
-  "py-2 font-semibold underline-offset-8 decoration-[3px] transition-colors duration-150 hover:text-[hsl(var(--accent))]";
 
 export default function Navbar() {
   const pathname = usePathname();
+  // The home sheet has its own bar
+  if (pathname === "/") return null;
 
   return (
-    <header className="sticky top-0 z-50 border-b-[3px] border-solid border-[var(--ink)] bg-[hsl(var(--background))]">
-      <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <Link
-          href="/"
-          className="font-heading text-xl"
-          aria-label="Samir Khanal, home"
-        >
-          <span className="hidden sm:inline">Samir Khanal</span>
-          <span className="sm:hidden">SK</span>
-        </Link>
-        <div className="flex items-center gap-4 sm:gap-6">
-          {navLinks
-            .filter(({ href }) => href !== "/")
-            .map(({ href, label }) => {
-              const active = pathname.startsWith(href);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`${item} ${active ? "underline decoration-[hsl(var(--accent))]" : ""}`}
-                >
-                  {label}
-                </Link>
-              );
-            })}
-          <a
-            href="/samir-khanal-resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={item}
-          >
-            Resume
-          </a>
-          <ThemeToggle />
-        </div>
+    <header className="bar bar-page">
+      <Link href="/" className="bar-home">
+        Samir Khanal
+      </Link>
+      <nav aria-label="Site">
+        {navLinks
+          .filter(({ href }) => href !== "/")
+          .map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname.startsWith(href) ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        <a href="/samir-khanal-resume.pdf" target="_blank" rel="noreferrer">
+          Resume
+        </a>
+        <a href={`mailto:${email}`} className="nav-mail">
+          Email
+        </a>
+        <ThemeToggle />
       </nav>
     </header>
   );

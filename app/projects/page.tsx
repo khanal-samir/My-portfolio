@@ -1,6 +1,5 @@
 import { getAllProjects } from "../lib/mdx";
-import ProjectCard from "../components/project-card";
-import SectionHeading from "../components/ui/section-heading";
+import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -13,29 +12,38 @@ export default function ProjectsPage() {
   const projects = getAllProjects();
 
   return (
-    <div className="mx-auto max-w-5xl pb-16 pt-6">
-      <SectionHeading as="h1" title="Projects" />
-      <p className="line-b px-4 pb-5 text-lg leading-8 text-[hsl(var(--muted-foreground))]">
-        Projects, prototypes, and ideas — everything I&apos;ve built, tested,
-        and shipped.
-      </p>
-
-      {projects.length === 0 ? (
-        <p className="px-4 py-8 text-sm text-[hsl(var(--muted-foreground))]">
-          No projects yet. Check back soon!
+    <div className="page">
+      <header className="head" data-tone="ultra">
+        <h1>Projects</h1>
+        <p>
+          Projects, prototypes, and ideas: everything I&apos;ve built, tested,
+          and shipped.
         </p>
-      ) : (
-        <div className="grid gap-x-8 gap-y-14 px-4 pt-10 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, i) => (
-            <ProjectCard
-              key={project.slug}
-              project={project}
-              index={i}
-              as="h2"
-            />
-          ))}
-        </div>
-      )}
+      </header>
+
+      {projects.length === 0 && <p className="item">No projects yet.</p>}
+      {projects.map((project) => (
+        <article key={project.slug} className="item">
+          <div>
+            <h2>
+              <Link href={`/projects/${project.slug}`}>
+                {project.title.split(" — ")[0]}
+              </Link>
+            </h2>
+            <p className="note">
+              {project.status ?? `${project.type} project`}
+            </p>
+          </div>
+          <div>
+            <p>{project.description}</p>
+            <ul className="tags">
+              {project.tech.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
     </div>
   );
 }
