@@ -1,5 +1,6 @@
 import { email, socials } from "../lib/data";
 import CopyEmail from "./copy-email";
+import Shoe from "./shoe";
 
 export default function Footer() {
   return (
@@ -64,38 +65,7 @@ export default function Footer() {
               aria-hidden
               className="h-16 w-20 rounded-b-xl bg-[#232842] sm:w-28"
             />
-            <div className="shoe-wrap flex items-start gap-3">
-              <svg
-                viewBox="0 0 60 70"
-                className="shoe w-12 overflow-visible"
-                aria-hidden
-              >
-                <path
-                  d="M30 0v30"
-                  stroke="hsl(var(--muted-foreground))"
-                  strokeWidth="2.5"
-                />
-                <path
-                  d="M14 30h16q2 12 16 15 10 3 9 13H12q-3-14 2-28Z"
-                  fill="var(--paint-gold)"
-                  stroke="var(--ink)"
-                  strokeWidth="3"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M11 58h45v6H11Z"
-                  fill="var(--paint-white)"
-                  stroke="var(--ink)"
-                  strokeWidth="3"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="m30 38 7-4M34 43l7-4"
-                  stroke="var(--ink)"
-                  strokeWidth="2.5"
-                />
-              </svg>
-            </div>
+            <Shoe />
             <span
               aria-hidden
               className="h-16 w-20 rounded-b-xl bg-[#232842] sm:w-28"

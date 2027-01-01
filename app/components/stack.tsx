@@ -17,12 +17,25 @@ const PAINT = [
   ["#ff9088", "var(--ink)"],
 ] as const;
 const TILT = [-4, 3, -2, 5, -5, 2, 4, -3, 1];
+// How far a bump throws a sticker: inside the gaps, so names stay readable
+const THROW = { x: 8, y: 6, turn: 9 };
+const JUMP = 10;
+
+type Jumble = { x: number; y: number; turn: number };
+/** The latest order to the stickers: a jumble each, or back in place. */
+type Order = { n: number; jumble?: Jumble[] };
+
+const spread = (most: number) => {
+  // Never so near zero that it looks untouched
+  const v = (0.4 + Math.random() * 0.6) * most;
+  return Math.random() < 0.5 ? -v : v;
+};
 
 /** The side of the truck, where the stickers go. */
 export default function Stack() {
   const panel = useRef<HTMLDivElement>(null);
   const [moved, setMoved] = useState(false);
-  const [resets, setResets] = useState(0);
+  const [order, setOrder] = useState<Order>({ n: 0 });
   // Last touched on top, with z-indexes that stay as low as the sticker count
   const pile = useRef<HTMLLIElement[]>([]);
   function raise(el: HTMLLIElement) {
@@ -31,7 +44,27 @@ export default function Stack() {
   }
   // Touch keeps its scroll; dragging is for mouse and pen
   const [canDrag, setCanDrag] = useState(false);
-  useEffect(() => setCanDrag(matchMedia("(pointer: fine)").matches), []);
+  // No bump button without JavaScript, where it could do nothing
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setCanDrag(matchMedia("(pointer: fine)").matches);
+    setReady(true);
+  }, []);
+
+  function bump() {
+    const jumble = techStack.map(() => ({
+      x: spread(THROW.x),
+      y: spread(THROW.y),
+      turn: spread(THROW.turn),
+    }));
+    setOrder(({ n }) => ({ n: n + 1, jumble }));
+    setMoved(true);
+  }
+
+  function tidy() {
+    setOrder(({ n }) => ({ n: n + 1 }));
+    setMoved(false);
+  }
 
   return (
     <section id="stack" className="mx-auto w-full max-w-5xl scroll-mt-20 px-4">
@@ -39,23 +72,34 @@ export default function Stack() {
         <h2 className="font-heading text-4xl leading-tight md:text-5xl">
           What I load up with
         </h2>
-        {canDrag &&
-          (moved ? (
+        <div
+          className={`flex flex-wrap items-center gap-x-4 gap-y-3 ${ready ? "" : "invisible"}`}
+        >
+          <button
+            type="button"
+            className="sign min-h-11 px-3 font-semibold"
+            onClick={bump}
+          >
+            Hit a bump
+          </button>
+          {/* Both share one space, so nothing shifts as they swap */}
+          <div className="grid items-center">
             <button
               type="button"
-              className="sign sign-plain px-3 py-1 font-semibold"
-              onClick={() => {
-                setResets((n) => n + 1);
-                setMoved(false);
-              }}
+              className={`sign sign-plain min-h-11 justify-self-start px-3 font-semibold [grid-area:1/1] ${moved ? "" : "invisible"}`}
+              onClick={tidy}
             >
               Put them back
             </button>
-          ) : (
-            <p className="text-[hsl(var(--muted-foreground))]">
-              The stickers move. Go on.
-            </p>
-          ))}
+            {canDrag && (
+              <p
+                className={`text-[hsl(var(--muted-foreground))] [grid-area:1/1] ${moved ? "invisible" : ""}`}
+              >
+                The stickers move. Go on.
+              </p>
+            )}
+          </div>
+        </div>
       </div>
       <div className="mt-6 overflow-hidden rounded-2xl border-4 border-solid border-[var(--ink)] bg-[var(--paint-green)]">
         <div className="m-2.5 rounded-xl border-4 border-solid border-[var(--paint-gold)] bg-[var(--paint-green-deep)] sm:m-4">
@@ -67,7 +111,7 @@ export default function Stack() {
                   index={i}
                   panel={panel}
                   canDrag={canDrag}
-                  resets={resets}
+                  order={order}
                   raise={raise}
                   onMove={() => setMoved(true)}
                 >
@@ -91,7 +135,7 @@ function Sticker({
   index,
   panel,
   canDrag,
-  resets,
+  order,
   raise,
   onMove,
   children,
@@ -99,7 +143,7 @@ function Sticker({
   index: number;
   panel: React.RefObject<HTMLDivElement>;
   canDrag: boolean;
-  resets: number;
+  order: Order;
   raise: (el: HTMLLIElement) => void;
   onMove: () => void;
   children: React.ReactNode;
@@ -108,16 +152,26 @@ function Sticker({
   const y = useMotionValue(0);
   const ref = useRef<HTMLLIElement>(null);
   const reduceMotion = useReducedMotion();
+  const tilt = TILT[index % TILT.length];
+  const turn = order.jumble?.[index].turn ?? tilt;
   const [bg, fg] = PAINT[(index * 2 + Math.floor(index / 5)) % PAINT.length];
 
   useEffect(() => {
-    if (!resets) return;
+    if (!order.n) return;
     const spring = reduceMotion
       ? { duration: 0 }
       : ({ type: "spring", duration: 0.5, bounce: 0.2 } as const);
-    animate(x, 0, spring);
-    animate(y, 0, spring);
-  }, [resets, reduceMotion, x, y]);
+    const to = order.jumble?.[index];
+    animate(x, to?.x ?? 0, spring);
+    // Up off the panel and back down, from wherever it is now
+    if (to && !reduceMotion)
+      animate(y, [y.get(), to.y - JUMP, to.y], {
+        duration: 0.45,
+        times: [0, 0.4, 1],
+        ease: ["easeOut", "easeIn"],
+      });
+    else animate(y, to?.y ?? 0, spring);
+  }, [order, index, reduceMotion, x, y]);
 
   return (
     <motion.li
@@ -132,9 +186,13 @@ function Sticker({
       }}
       onDragStart={onMove}
       initial={false}
-      animate={{ rotate: TILT[index % TILT.length] }}
+      animate={{ rotate: turn }}
       whileDrag={{ scale: 1.1, rotate: 0 }}
-      transition={{ type: "spring", duration: 0.35, bounce: 0.25 }}
+      transition={
+        reduceMotion
+          ? { duration: 0 }
+          : { type: "spring", duration: 0.35, bounce: 0.25 }
+      }
       style={{ x, y, background: bg, color: fg }}
       className={`relative flex select-none items-center gap-2 rounded-lg border-[3px] border-solid border-white px-3 py-1.5 font-semibold shadow-[0_2px_0_rgb(0_0_0/0.35)] sm:px-3.5 sm:text-lg ${canDrag ? "cursor-grab active:cursor-grabbing" : ""}`}
     >

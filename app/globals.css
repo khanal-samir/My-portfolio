@@ -230,6 +230,10 @@ html.dark ::selection {
   transition: transform 900ms cubic-bezier(0.3, 2.6, 0.5, 0.7);
 }
 
+.shoe[data-tipped] {
+  transform: rotate(-16deg);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .group:hover .lamp::after {
     opacity: 0.9;
@@ -287,6 +291,19 @@ html.dark ::selection {
     stroke-dasharray: none !important;
     stroke-dashoffset: 0 !important;
     opacity: 1 !important;
+  }
+}
+
+/* The little truck on the top bar, driven by page scroll */
+@supports (animation-timeline: scroll()) {
+  .nav-truck {
+    animation: nav-drive linear;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes nav-drive {
+  to {
+    transform: translateX(calc(100% - 30px));
   }
 }
 
