@@ -1,3 +1,5 @@
+import { useId } from "react";
+import { fullName, title } from "../../lib/data";
 import { AXLES } from "./drive";
 
 const INK = "var(--ink)";
@@ -114,10 +116,11 @@ export default function Truck({ load }: { load?: React.ReactNode }) {
 }
 
 function Body() {
+  const beam = useId();
   return (
     <svg viewBox="0 0 600 266" className="block h-auto w-full overflow-visible">
       <defs>
-        <linearGradient id="beam" x1="0" x2="1">
+        <linearGradient id={beam} x1="0" x2="1">
           <stop stopColor="#ffe9a8" stopOpacity="0.75" />
           <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
         </linearGradient>
@@ -126,7 +129,7 @@ function Body() {
       {/* Headlight beam, only after dark */}
       <path
         d="M556 160 L960 110 V262 H900 L556 178Z"
-        fill="url(#beam)"
+        fill={`url(#${beam})`}
         style={{ opacity: "var(--night)" }}
       />
 
@@ -183,10 +186,10 @@ function Body() {
           </text>
         ))}
         <text x="210" y="125" fontSize="49" fill="var(--paint-gold)">
-          Samir Khanal
+          {fullName}
         </text>
         <text x="210" y="178" fontSize="19" fill="var(--paint-white)">
-          Full-stack software engineer
+          {title}
         </text>
       </g>
       <Flower x={48} y={172} s={0.72} />

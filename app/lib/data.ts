@@ -30,6 +30,8 @@ import {
   SiGnubash,
 } from "react-icons/si";
 
+export const fullName = "Samir Khanal";
+export const title = "Full-stack software engineer";
 export const email = "khanalsamirwork@gmail.com";
 export const githubUsername = "khanal-samir";
 
