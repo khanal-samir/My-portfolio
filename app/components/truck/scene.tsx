@@ -34,6 +34,11 @@ import { repaint } from "./paint";
 import { Lamp, LightsButton, PaintButton, tool } from "./tools";
 import Truck from "./truck";
 
+const GREETING = "min(62vw, 19rem, 44svh)";
+// A soft hole in the cloud layer, just larger than the word (605 by 273)
+const hole = `radial-gradient(calc(${GREETING} * 0.9) calc(${GREETING} * 0.451) at 50% calc(3% + ${GREETING} * 0.2255), transparent 75%, #000 100%)`;
+const CLOUD_GAP = { maskImage: hole, WebkitMaskImage: hole };
+
 // A press shorter than this is a click, not a hold
 const TAP_MS = 250;
 // Goats are met once per visit, not once per mount
@@ -515,15 +520,18 @@ export default function Scene() {
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
-      className="relative h-[clamp(470px,calc(100svh-8.5rem),540px)] touch-pan-y select-none overflow-hidden data-[grabbing]:cursor-grabbing motion-safe:cursor-grab sm:h-[clamp(540px,calc(100svh-8.5rem),720px)]"
+      className="relative h-[clamp(470px,calc(100svh-8.5rem),540px)] touch-pan-y select-none overflow-hidden overflow-clip data-[grabbing]:cursor-grabbing motion-safe:cursor-grab sm:h-[clamp(540px,calc(100svh-8.5rem),720px)]"
       style={{
         background: "linear-gradient(var(--sky-top), var(--sky-low) 72%)",
       }}
     >
       <Stars />
-      <Layer depth={0.04} className="left-1/2 top-0 -ml-[1800px]">
-        <Clouds />
-      </Layer>
+      {/* The clouds thin out around the greeting, which is white */}
+      <div className="absolute inset-0" style={CLOUD_GAP}>
+        <Layer depth={0.04} className="left-1/2 top-0 -ml-[1800px]">
+          <Clouds />
+        </Layer>
+      </div>
       <Layer depth={0.1} offset={260} className="bottom-[20px] left-0">
         <Peaks />
       </Layer>
@@ -532,7 +540,8 @@ export default function Scene() {
         <AppleHelloEffectNepali
           lang="ne"
           durationScale={0.4}
-          className="h-auto w-[min(62vw,19rem,44svh)]"
+          className="h-auto"
+          style={{ width: GREETING }}
         />
       </div>
 
