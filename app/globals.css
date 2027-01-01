@@ -229,12 +229,126 @@ html.dark ::selection {
   transition: grid-template-rows 280ms var(--ease-out);
 }
 
-/* The truck arrives once per page load; wheel spin is matched in scene.tsx */
+/* The truck arrives once per page load. The distance is in truck widths, so the
+   wheels' turn (distance over radius) is the same on every screen. */
 .drive-in {
   animation: drive-in 1.6s var(--ease-out) backwards;
 }
+.spin-in {
+  animation: spin-in 1.6s var(--ease-out) backwards;
+}
 @keyframes drive-in {
   from {
-    transform: translateX(-900px);
+    transform: translateX(-200%);
+  }
+}
+@keyframes spin-in {
+  from {
+    transform: rotate(-40rad);
+  }
+}
+
+/* Overhead stop signs. Only the one at the current stop can be pressed. */
+.road-sign {
+  border-radius: 10px;
+  border: 3px solid var(--ink);
+  background: var(--paint-blue-deep);
+  color: var(--paint-white);
+  box-shadow:
+    inset 0 0 0 3px var(--paint-gold),
+    0 5px 0 transparent;
+  pointer-events: none;
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.road-sign-arrow {
+  display: none;
+}
+.road-sign[data-active="true"] {
+  background: var(--paint-gold);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--paint-white),
+    0 5px 0 var(--ink);
+  pointer-events: auto;
+}
+.road-sign[data-active="true"] .road-sign-arrow {
+  display: block;
+}
+.road-sign[data-active="true"]:active {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 0 0 3px var(--paint-white),
+    0 0 0 var(--ink);
+}
+
+/* Held down, not clicked */
+.drive-button {
+  -webkit-touch-callout: none;
+}
+.drive-button[data-held] {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* The horn asks for attention while goats block the way */
+.horn[data-nudge] {
+  outline: 3px solid var(--paint-white);
+  outline-offset: 2px;
+  animation: nudge 900ms var(--ease-in-out) 3;
+}
+@keyframes nudge {
+  40% {
+    scale: 1.09;
+  }
+}
+
+.goat-head {
+  transform-box: view-box;
+  transform-origin: 26px 28px;
+  transition: transform 160ms var(--ease-out);
+}
+.goat[data-graze="true"] .goat-head {
+  transform: rotate(-34deg);
+}
+.herd[data-state="go"] .goat-head {
+  transform: none;
+}
+.herd[data-state="go"] .goat {
+  animation: trot 1.5s var(--ease-in-out) forwards;
+}
+.herd[data-state="gone"] {
+  display: none;
+}
+/* Look up, hop, then trot off */
+@keyframes trot {
+  14% {
+    transform: translate(0, 0);
+  }
+  22% {
+    transform: translate(0, -18px);
+  }
+  30% {
+    transform: translate(4px, 0);
+  }
+  42% {
+    transform: translate(28px, -9px);
+  }
+  52% {
+    transform: translate(52px, -4px);
+  }
+  64% {
+    transform: translate(86px, -22px);
+  }
+  76% {
+    transform: translate(124px, -20px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(220px, -48px) scale(0.8);
+    opacity: 0;
   }
 }

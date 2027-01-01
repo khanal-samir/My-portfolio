@@ -1,21 +1,23 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useVelocity,
-  type MotionValue,
-  type PanInfo,
-} from "motion/react";
-import { Megaphone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Megaphone, Truck as TruckIcon } from "lucide-react";
 import { honk } from "../../lib/horn";
+import { STOPS } from "../../lib/stops";
 import { AppleHelloEffectNepali } from "../ui/apple-hello-effect-nepali";
+import {
+  AXLES,
+  createDrive,
+  GOATS_AT,
+  BUMP_AT,
+  STEP,
+  STOP_GAP,
+  TOP_SPEED,
+  wrap,
+  type Drive,
+  type DriveEvent,
+} from "./drive";
+import { Goats, SIGN_BOTTOM, Signs, SpeedBreakers } from "./road";
 import {
   Clouds,
   FarHills,
@@ -28,101 +30,336 @@ import {
 } from "./scenery";
 import Truck from "./truck";
 
+// A press shorter than this is a click, not a hold
+const TAP_MS = 250;
+// Goats are met once per visit, not once per mount
+let goatsMet = false;
+
 /** One parallax layer: slides left as the truck covers ground. */
 function Layer({
-  road,
   depth,
   offset = 0,
   className,
   children,
 }: {
-  road: MotionValue<number>;
   depth: number;
   offset?: number;
   className: string;
   children: React.ReactNode;
 }) {
-  const transform = useTransform(road, (v) => {
-    const d = v * depth + offset;
-    return `translateX(${-(((d % TILE) + TILE) % TILE)}px)`;
-  });
   return (
-    <motion.div
-      style={{ transform }}
-      className={`absolute left-0 ${className}`}
+    <div
+      data-depth={depth}
+      data-offset={offset}
+      className={`absolute left-0 will-change-transform ${className}`}
+      style={{ transform: `translateX(${-offset}px)` }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
-// Must match .drive-in in globals.css
-const ARRIVAL = 900;
-
 export default function Scene() {
-  const reduceMotion = useReducedMotion();
+  const sceneRef = useRef<HTMLDivElement>(null);
   const truckRef = useRef<HTMLDivElement>(null);
-  const wheelRadius = useRef(28);
-
-  // Distance covered = what was dragged + what was scrolled
-  const driven = useMotionValue(0);
-  const { scrollY } = useScroll();
-  const target = useTransform(() =>
-    reduceMotion ? 0 : driven.get() + scrollY.get() * 0.7,
-  );
-  const road = useSpring(target, { stiffness: 170, damping: 28, mass: 0.7 });
-
-  const angle = useTransform(
-    road,
-    (v) => ((v / wheelRadius.current) * 180) / Math.PI,
-  );
-  // Squat back when pulling away, dip forward when braking
-  const speed = useVelocity(road);
-  const lean = useSpring(
-    useTransform(speed, [-2400, 0, 2400], [1.6, 0, -1.6]),
-    {
-      stiffness: 220,
-      damping: 14,
-    },
-  );
-
-  const hop = useMotionValue(0);
   const wavesRef = useRef<SVGSVGElement>(null);
+  const hornRef = useRef<HTMLButtonElement>(null);
+  const hintRef = useRef<HTMLParagraphElement>(null);
+  const liveRef = useRef<HTMLParagraphElement>(null);
+  const api = useRef<{ drive: Drive; wake: () => void }>();
+  const pointer = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    on: boolean;
+    trail: [number, number][];
+  }>();
+  const pressedAt = useRef(0);
+  // A section that did not render gets no stop
+  const [stops, setStops] = useState(STOPS);
 
   useEffect(() => {
-    const el = truckRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => {
-      wheelRadius.current = el.offsetWidth * 0.05;
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
+    setStops(STOPS.filter(({ id }) => document.getElementById(id)));
   }, []);
 
   useEffect(() => {
-    if (reduceMotion) return;
-    // Turn the wheels while CSS drives the truck into frame
-    const arrive = animate(driven, [-ARRIVAL, 0], {
-      duration: 1.6,
-      ease: [0.23, 1, 0.32, 1],
-    });
-    return () => arrive.stop();
-  }, [driven, reduceMotion]);
+    const scene = sceneRef.current!;
+    const truck = truckRef.current!;
+    const all = <T extends Element = HTMLElement>(s: string) =>
+      Array.from(scene.querySelectorAll<T & HTMLElement>(s));
+    const layers = all("[data-depth]");
+    const signs = all("[data-sign]");
+    const bumps = all<SVGElement>("[data-bump]");
+    const wheels = all("[data-wheel]");
+    const tassels = all<SVGElement>("[data-tassels]");
+    const body = scene.querySelector<HTMLElement>("[data-body]")!;
+    const herd = scene.querySelector<HTMLElement>("[data-goats]")!;
+    const gauge = scene.querySelector<HTMLElement>("[data-gauge]")!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const hint = hintRef.current!;
+    const idleHint = hint.textContent;
 
-  function pan(_: PointerEvent, info: PanInfo) {
-    if (reduceMotion) return;
-    driven.stop();
-    driven.set(driven.get() + info.delta.x * 1.6);
+    let half = 0;
+    let unit = 1;
+    let herdAt = 0;
+    let frame = 0;
+    let last = 0;
+    let owed = 0;
+    let seen = true;
+    let current = 0;
+    let announced = 0;
+
+    const say = (text: string) => {
+      liveRef.current!.textContent = text;
+    };
+
+    function onDrive(e: DriveEvent) {
+      if (e.type === "blocked") {
+        hornRef.current!.dataset.nudge = "true";
+        hint.textContent = "Goats on the road. Sound the horn!";
+        say("Goats on the road. Press Horn please to move them.");
+      } else if (e.type === "cleared") {
+        goatsMet = true;
+        delete hornRef.current!.dataset.nudge;
+        hint.textContent = idleHint;
+        herd.dataset.state = seen ? "go" : "gone";
+        say("The goats have moved. The road is clear.");
+      }
+    }
+
+    const drive = createDrive(onDrive, goatsMet);
+    if (goatsMet) herd.dataset.state = "gone";
+
+    function place(el: HTMLElement | SVGElement, d: number, reach: number) {
+      const near = Math.abs(d) < half + reach;
+      el.style.visibility = near ? "visible" : "hidden";
+      if (near) el.style.transform = `translateX(${d.toFixed(2)}px)`;
+    }
+
+    function paint() {
+      const s = drive.view();
+
+      for (const el of layers) {
+        const d = s.r * Number(el.dataset.depth) + Number(el.dataset.offset);
+        el.style.transform = `translate3d(${-(((d % TILE) + TILE) % TILE)}px,0,0)`;
+      }
+
+      const tilt = Math.atan2(s.front - s.rear, AXLES[2] - 143);
+      body.style.transform = `translate3d(0,${((s.rear + s.front) / 2) * unit}px,0) rotate(${tilt}rad)`;
+      const turn = s.r / (30 * unit);
+      wheels.forEach((el, i) => {
+        el.style.transform = `translate3d(0,${-s.lift[i] * unit}px,0) rotate(${turn}rad)`;
+      });
+      tassels[0].style.transform = `skewX(${s.tassel}deg)`;
+      tassels[1].style.transform = `skewX(${s.fringe}deg)`;
+      gauge.style.transform = `scaleX(${Math.min(1, Math.abs(s.v) / TOP_SPEED)})`;
+
+      const span = signs.length * STOP_GAP;
+      let nearest = -1;
+      signs.forEach((el, i) => {
+        const d = wrap(i * STOP_GAP - s.r, span);
+        place(el, d, 220);
+        if (Math.abs(d) < 180) nearest = i;
+      });
+      if (nearest !== current) {
+        signs.forEach((el, i) => {
+          const a = el.querySelector("a")!;
+          const active = i === nearest;
+          a.dataset.active = String(active);
+          a.tabIndex = active ? 0 : -1;
+          a.setAttribute("aria-hidden", String(!active));
+        });
+        current = nearest;
+      }
+
+      const first = Math.round((s.r - BUMP_AT) / STOP_GAP) - 2;
+      bumps.forEach((el, i) => {
+        place(el, (first + i) * STOP_GAP + BUMP_AT - s.r, 60);
+      });
+
+      // Once cleared they stay where they were on the road while they leave
+      if (herd.dataset.state !== "gone")
+        place(herd, herdAt + GOATS_AT - s.r, 10);
+
+      if (s.resting && current >= 0 && current !== announced) {
+        const a = signs[current].querySelector("a")!;
+        say(`At the ${a.firstElementChild!.textContent} stop.`);
+        announced = current;
+      }
+    }
+
+    function tick(now: number) {
+      owed += Math.min((now - last) / 1000, 0.05);
+      last = now;
+      while (owed >= STEP) {
+        drive.step();
+        owed -= STEP;
+      }
+      paint();
+      frame = drive.busy() ? requestAnimationFrame(tick) : 0;
+    }
+
+    function wake() {
+      if (frame || !seen || document.hidden || still.matches) return;
+      last = performance.now();
+      owed = STEP;
+      frame = requestAnimationFrame(tick);
+    }
+
+    function sleep() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+
+    function measure() {
+      half = scene.clientWidth / 2;
+      const width = truck.offsetWidth;
+      const left = truck.offsetLeft - half;
+      unit = width / 600;
+      drive.measure(AXLES.map((cx) => left + cx * unit));
+      // Just ahead of the bumper, but always fully on screen
+      herdAt = Math.min(left + width + 8, half - herd.offsetWidth - 6);
+      if (!still.matches) paint();
+    }
+
+    const onScroll = () => {
+      if (still.matches) return;
+      drive.scrollTo(window.scrollY * 0.7, !seen);
+      wake();
+    };
+
+    // A held button may never hear its release once the window loses focus
+    const onBlur = () => drive.release();
+
+    const onHidden = () => {
+      if (document.hidden) {
+        drive.release();
+        sleep();
+      } else wake();
+    };
+
+    // Under reduced motion the road stands still
+    function onPreference() {
+      if (!still.matches) return measure();
+      sleep();
+      for (const el of [body, ...wheels, ...tassels]) el.style.transform = "";
+    }
+
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(scene);
+    const view = new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      if (seen) {
+        drive.scrollTo(window.scrollY * 0.7, true);
+        paint();
+        wake();
+      } else {
+        drive.release();
+        if (drive.view().goats === "blocking") drive.clearGoats(true);
+        sleep();
+      }
+    });
+    view.observe(scene);
+    if (!still.matches) drive.scrollTo(window.scrollY * 0.7, true);
+
+    const landed = (e: AnimationEvent) => {
+      if (e.target !== truck) return;
+      drive.bounce();
+      wake();
+    };
+
+    truck.addEventListener("animationend", landed);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onHidden);
+    still.addEventListener("change", onPreference);
+    api.current = { drive, wake };
+    return () => {
+      sleep();
+      sizes.disconnect();
+      view.disconnect();
+      truck.removeEventListener("animationend", landed);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onHidden);
+      still.removeEventListener("change", onPreference);
+    };
+  }, [stops]);
+
+  /** Runs something on the driving model, unless motion is turned down. */
+  function act(run: (d: Drive) => void) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!api.current) return;
+    run(api.current.drive);
+    api.current.wake();
   }
 
-  function release(_: PointerEvent, info: PanInfo) {
-    if (reduceMotion) return;
-    animate(driven, driven.get() + info.velocity.x * 0.5, {
-      type: "spring",
-      duration: 1.2,
-      bounce: 0,
-      velocity: info.velocity.x,
-    });
+  // Dragging the road: it stays under the finger
+  function down(e: React.PointerEvent) {
+    if (pointer.current || e.button !== 0) return;
+    if ((e.target as Element).closest("[data-nodrag]")) return;
+    pointer.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      on: false,
+      trail: [],
+    };
+  }
+
+  function move(e: React.PointerEvent) {
+    const p = pointer.current;
+    if (!p || p.id !== e.pointerId) return;
+    if (!p.on) {
+      const dx = Math.abs(e.clientX - p.x);
+      if (dx < 5 || dx < Math.abs(e.clientY - p.y)) return;
+      p.on = true;
+      p.x = e.clientX;
+      sceneRef.current!.setPointerCapture(p.id);
+      sceneRef.current!.dataset.grabbing = "true";
+      act((d) => d.grab());
+    }
+    p.trail.push([e.timeStamp, e.clientX]);
+    while (e.timeStamp - p.trail[0][0] > 90) p.trail.shift();
+    act((d) => d.drag(e.clientX - p.x));
+  }
+
+  function up(e: React.PointerEvent) {
+    const p = pointer.current;
+    if (!p || p.id !== e.pointerId) return;
+    pointer.current = undefined;
+    if (!p.on) return;
+    delete sceneRef.current!.dataset.grabbing;
+    const [from, to] = [p.trail[0], p.trail[p.trail.length - 1]];
+    // A pointer that paused before letting go has no flick left in it
+    const flung = e.type === "pointerup" && e.timeStamp - to[0] < 80;
+    const ms = to[0] - from[0];
+    const velocity = flung && ms > 0 ? ((to[1] - from[1]) / ms) * 1000 : 0;
+    act((d) => d.fling(-velocity));
+  }
+
+  function press(e: React.PointerEvent<HTMLButtonElement>) {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.dataset.held = "true";
+    pressedAt.current = e.timeStamp;
+    act((d) => d.hold());
+  }
+
+  function letGo(e: React.PointerEvent<HTMLButtonElement>) {
+    if (!e.currentTarget.dataset.held) return;
+    delete e.currentTarget.dataset.held;
+    const tapped =
+      e.type === "pointerup" && e.timeStamp - pressedAt.current < TAP_MS;
+    act((d) => d.release(tapped));
+  }
+
+  function arrows(e: React.KeyboardEvent) {
+    if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
+    const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!way) return;
+    e.preventDefault();
+    if (!e.repeat) act((d) => d.go(way));
   }
 
   function sound() {
@@ -136,92 +373,148 @@ export default function Scene() {
       ],
       { duration: 900, easing: "ease-out" },
     );
-    if (!reduceMotion)
-      animate(hop, 0, {
-        type: "spring",
-        stiffness: 420,
-        damping: 9,
-        velocity: -260,
-      });
+    act((d) => {
+      d.hop();
+      // Only goats that can be seen take any notice
+      if (GOATS_AT - d.view().r < 500) d.clearGoats();
+    });
   }
 
   return (
-    <motion.div
-      onPan={pan}
-      onPanEnd={release}
-      className="relative h-[clamp(430px,66svh,640px)] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing"
+    <div
+      ref={sceneRef}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      className="relative h-[clamp(470px,calc(100svh-8.5rem),540px)] touch-pan-y select-none overflow-hidden data-[grabbing]:cursor-grabbing motion-safe:cursor-grab sm:h-[clamp(540px,calc(100svh-8.5rem),720px)]"
       style={{
         background: "linear-gradient(var(--sky-top), var(--sky-low) 72%)",
       }}
     >
       <Stars />
-      <Layer road={road} depth={0.04} offset={120} className="top-0">
+      <Layer depth={0.04} offset={120} className="top-0">
         <Clouds />
       </Layer>
-      <Layer road={road} depth={0.1} offset={260} className="bottom-[20px]">
+      <Layer depth={0.1} offset={260} className="bottom-[20px]">
         <Peaks />
       </Layer>
 
-      <div className="pointer-events-none absolute inset-x-0 top-[5%] flex justify-center text-white">
+      <div className="pointer-events-none absolute inset-x-0 top-[3%] flex justify-center text-white">
         <AppleHelloEffectNepali
           lang="ne"
           durationScale={0.4}
-          className="h-auto w-[min(56vw,19rem)]"
+          className="h-auto w-[min(62vw,19rem,44svh)]"
         />
       </div>
 
-      <Layer road={road} depth={0.22} className="bottom-[60px]">
+      <Layer depth={0.22} className="bottom-[60px]">
         <FarHills />
       </Layer>
-      <Layer road={road} depth={0.45} className="bottom-[70px]">
+      <Layer depth={0.45} className="bottom-[70px]">
         <NearHills />
       </Layer>
 
       <div className="absolute inset-x-0 bottom-0 h-[150px] bg-[var(--verge)]" />
-      <Layer road={road} depth={1} className="bottom-[146px]">
+      <Layer depth={1} className="bottom-[146px]">
         <Roadside />
       </Layer>
       <div className="absolute inset-x-0 bottom-0 h-[124px] border-t-4 border-solid border-black/25 bg-[var(--road)]" />
-      <Layer road={road} depth={1} className="bottom-[66px]">
+      <Layer depth={1} className="bottom-[66px]">
         <RoadDashes />
       </Layer>
+      <SpeedBreakers />
+      <Signs stops={stops} />
+
+      {/* Reduced motion: the same stops, as a row of links */}
+      <nav
+        aria-label="Sections"
+        className="absolute inset-x-0 mx-auto hidden max-w-3xl flex-wrap justify-center gap-x-2 gap-y-3 px-3 motion-reduce:flex"
+        style={{ bottom: SIGN_BOTTOM }}
+      >
+        {stops.map(({ id, name }) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            data-nodrag
+            className="sign min-h-11 px-3 font-semibold"
+          >
+            {name}
+          </a>
+        ))}
+      </nav>
 
       <div
         ref={truckRef}
-        className="drive-in absolute bottom-[72px] left-1/2 -ml-[min(44vw,290px)] w-[min(84vw,560px)]"
+        className="drive-in pointer-events-none absolute bottom-[72px] left-1/2 -ml-[min(44vw,290px)] w-[min(84vw,560px)]"
       >
-        <motion.div
-          style={{ rotate: lean, y: hop, transformOrigin: "40% 100%" }}
-        >
-          <Truck angle={angle} />
-          <svg
-            ref={wavesRef}
-            viewBox="0 0 60 80"
-            className="absolute left-[97%] top-[38%] w-[9%] opacity-0"
-            fill="none"
-            stroke="var(--paint-white)"
-            strokeWidth="6"
-            strokeLinecap="round"
-            aria-hidden
-          >
-            <path d="M8 28q8 12 0 24M24 18q16 22 0 44M40 8q24 32 0 64" />
-          </svg>
-        </motion.div>
-      </div>
-
-      <div className="absolute inset-x-0 bottom-3 mx-auto flex max-w-5xl items-center justify-between gap-4 px-4">
-        <p className="text-base text-white/90 motion-reduce:invisible">
-          Drag the truck to drive
-        </p>
+        <Truck />
         <button
           type="button"
-          onClick={sound}
-          className="sign px-4 py-1.5 font-heading text-lg"
+          aria-label="Give the truck a bounce"
+          onClick={() => act((d) => d.bounce())}
+          className="pointer-events-auto absolute inset-x-0 bottom-0 top-[12%] motion-safe:cursor-[inherit] motion-reduce:hidden"
+        />
+        <svg
+          ref={wavesRef}
+          viewBox="0 0 60 80"
+          className="absolute left-[97%] top-[38%] w-[9%] opacity-0"
+          fill="none"
+          stroke="var(--paint-white)"
+          strokeWidth="6"
+          strokeLinecap="round"
+          aria-hidden
         >
-          <Megaphone className="size-5" aria-hidden />
-          Horn please
-        </button>
+          <path d="M8 28q8 12 0 24M24 18q16 22 0 44M40 8q24 32 0 64" />
+        </svg>
       </div>
-    </motion.div>
+
+      <Goats />
+
+      <div className="absolute inset-x-0 bottom-2 mx-auto flex max-w-5xl items-center justify-center gap-3 px-4 sm:justify-between">
+        <p
+          ref={hintRef}
+          className="relative hidden rounded bg-[var(--road)] px-2 text-base text-white/90 motion-reduce:invisible sm:block"
+        >
+          Pull the road to drive
+        </p>
+        <div className="flex gap-2 sm:gap-3" data-nodrag>
+          <button
+            type="button"
+            onPointerDown={press}
+            onPointerUp={letGo}
+            onPointerCancel={letGo}
+            onLostPointerCapture={letGo}
+            onKeyDown={arrows}
+            // Keyboard and screen reader presses; pointers are handled above
+            onClick={(e) => e.detail === 0 && act((d) => d.go(1))}
+            onContextMenu={(e) => e.preventDefault()}
+            aria-describedby="drive-help"
+            className="sign drive-button relative min-h-11 touch-pan-y select-none overflow-hidden whitespace-nowrap px-3 font-heading text-base sm:px-4 sm:text-lg motion-reduce:hidden"
+          >
+            <TruckIcon className="size-5" aria-hidden />
+            Hold to drive
+            <span
+              data-gauge
+              aria-hidden
+              className="absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-[var(--paint-red)]"
+            />
+          </button>
+          <button
+            ref={hornRef}
+            type="button"
+            onClick={sound}
+            className="sign horn min-h-11 whitespace-nowrap px-3 font-heading text-base sm:px-4 sm:text-lg"
+          >
+            <Megaphone className="size-5" aria-hidden />
+            Horn please
+          </button>
+        </div>
+      </div>
+      <p id="drive-help" className="sr-only">
+        Press for the next stop, or use the left and right arrow keys.
+      </p>
+      <p ref={liveRef} aria-live="polite" className="sr-only" />
+    </div>
   );
 }

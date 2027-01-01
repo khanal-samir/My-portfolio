@@ -13,7 +13,7 @@ export default function Hero() {
   return (
     <section>
       <Scene />
-      <div className="mx-auto grid max-w-5xl gap-10 px-4 pt-14 md:grid-cols-[1fr_auto] md:gap-16 md:pt-20">
+      <div className="mx-auto grid max-w-5xl gap-10 px-4 pt-10 md:grid-cols-[1fr_auto] md:gap-16 md:pt-14">
         <div>
           <h1 className="max-w-[17ch] text-balance font-heading text-4xl leading-[1.12] sm:text-5xl lg:text-6xl">
             I&apos;m Samir. I haul data-heavy web apps from idea to production.

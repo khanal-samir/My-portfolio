@@ -1,6 +1,8 @@
-// Everything the truck drives past. Each layer is one tile repeated three
-// times, so it can be slid sideways by (distance % TILE) forever.
+// Everything the truck drives past. Each layer is one tile repeated, so it can
+// be slid sideways by (distance % TILE) forever.
 export const TILE = 1800;
+// One tile slides away, so the rest have to cover the widest screen
+const TILES = 5;
 
 type Pt = readonly [number, number];
 
@@ -81,16 +83,16 @@ function Tiles({
 }) {
   return (
     <svg
-      width={TILE * 3}
+      width={TILE * TILES}
       height={height}
-      viewBox={`0 0 ${TILE * 3} ${height}`}
+      viewBox={`0 0 ${TILE * TILES} ${height}`}
       className="block"
       aria-hidden
     >
       <defs>
         <g id={id}>{children}</g>
       </defs>
-      {[0, 1, 2].map((n) => (
+      {Array.from({ length: TILES }, (_, n) => (
         <use key={n} href={`#${id}`} x={n * TILE} />
       ))}
     </svg>
@@ -285,7 +287,7 @@ export const Roadside = () => (
 );
 
 export const RoadDashes = () => (
-  <svg width={TILE * 3} height="8" className="block" aria-hidden>
+  <svg width={TILE * TILES} height="8" className="block" aria-hidden>
     <defs>
       <pattern
         id="sc-dash"

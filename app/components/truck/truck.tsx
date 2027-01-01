@@ -1,40 +1,66 @@
-"use client";
-
-import { motion, type MotionValue } from "motion/react";
+import { AXLES } from "./drive";
 
 const INK = "var(--ink)";
 
-function Wheel({ cx, angle }: { cx: number; angle: MotionValue<number> }) {
+// Each wheel is its own element, so it can turn and ride bumps while the body
+// moves on its springs.
+function Wheel({ cx }: { cx: number }) {
   return (
-    <motion.g style={{ rotate: angle }}>
-      <circle
-        cx={cx}
-        cy="232"
-        r="30"
-        fill="#232842"
-        stroke="#525b8c"
-        strokeWidth="2"
-      />
-      <circle
-        cx={cx}
-        cy="232"
-        r="18"
-        fill="var(--paint-red)"
-        stroke={INK}
-        strokeWidth="3"
-      />
-      {[0, 60, 120, 180, 240, 300].map((a) => (
-        <circle
-          key={a}
-          cx={cx}
-          cy="220"
-          r="3.2"
-          fill="var(--paint-gold)"
-          transform={`rotate(${a} ${cx} 232)`}
-        />
-      ))}
-      <circle cx={cx} cy="232" r="5" fill="var(--paint-white)" />
-    </motion.g>
+    <div
+      data-wheel
+      className="absolute will-change-transform"
+      style={{
+        left: `${((cx - 32) / 600) * 100}%`,
+        top: `${((232 - 32) / 266) * 100}%`,
+        width: `${(64 / 600) * 100}%`,
+      }}
+    >
+      <svg viewBox="-32 -32 64 64" className="spin-in block h-auto w-full">
+        <circle r="30" fill="#232842" stroke="#525b8c" strokeWidth="2" />
+        <circle r="18" fill="var(--paint-red)" stroke={INK} strokeWidth="3" />
+        {[0, 60, 120, 180, 240, 300].map((a) => (
+          <circle
+            key={a}
+            cy="-12"
+            r="3.2"
+            fill="var(--paint-gold)"
+            transform={`rotate(${a})`}
+          />
+        ))}
+        <circle r="5" fill="var(--paint-white)" />
+      </svg>
+    </div>
+  );
+}
+
+const TASSELS = [440, 452, 464, 476, 488, 499];
+
+/** Every other tassel, as a strip that skews from the rail it hangs on. */
+function Tassels({ odd }: { odd: number }) {
+  return (
+    <svg
+      data-tassels
+      viewBox="430 75 80 22"
+      className="absolute origin-top overflow-visible"
+      style={{
+        left: `${(430 / 600) * 100}%`,
+        top: `${(75 / 266) * 100}%`,
+        width: `${(80 / 600) * 100}%`,
+      }}
+    >
+      {TASSELS.map(
+        (x, i) =>
+          i % 2 === odd && (
+            <g key={x}>
+              <path d={`M${x} 76v9`} stroke={INK} strokeWidth="2" />
+              <path
+                d={`M${x - 4} 85h8l-1 10h-6Z`}
+                fill={odd ? "var(--paint-green)" : "var(--paint-red)"}
+              />
+            </g>
+          ),
+      )}
+    </svg>
   );
 }
 
@@ -65,14 +91,28 @@ const scallops = (from: number, to: number, y: number, r: number) => {
   return `${d}Z`;
 };
 
-/** Side view, facing right. `angle` turns the wheels, in degrees. */
-export default function Truck({ angle }: { angle: MotionValue<number> }) {
+/**
+ * Side view, facing right. The scene moves `data-body`, `data-wheel` and
+ * `data-tassels` itself.
+ */
+export default function Truck() {
   return (
-    <svg
-      viewBox="0 0 600 266"
-      className="block h-auto w-full overflow-visible"
-      aria-hidden
-    >
+    <div className="relative" aria-hidden>
+      <div data-body className="origin-[53.6%_87%] will-change-transform">
+        <Body />
+        <Tassels odd={0} />
+        <Tassels odd={1} />
+      </div>
+      {AXLES.map((cx) => (
+        <Wheel key={cx} cx={cx} />
+      ))}
+    </div>
+  );
+}
+
+function Body() {
+  return (
+    <svg viewBox="0 0 600 266" className="block h-auto w-full overflow-visible">
       <defs>
         <linearGradient id="beam" x1="0" x2="1">
           <stop stopColor="#ffe9a8" stopOpacity="0.75" />
@@ -181,16 +221,6 @@ export default function Truck({ angle }: { angle: MotionValue<number> }) {
         strokeLinejoin="round"
       />
       <path d="M448 74h20l-20 54h-16v-10Z" fill="#fff" opacity=".55" />
-      {/* Tassels along the top of the windscreen */}
-      {[440, 452, 464, 476, 488, 499].map((x, i) => (
-        <g key={x}>
-          <path d={`M${x} 76v9`} stroke={INK} strokeWidth="2" />
-          <path
-            d={`M${x - 4} 85h8l-1 10h-6Z`}
-            fill={i % 2 ? "var(--paint-green)" : "var(--paint-red)"}
-          />
-        </g>
-      ))}
       <path d="M428 136v60" stroke={INK} strokeWidth="2.5" />
       <rect x="436" y="140" width="18" height="6" rx="3" fill={INK} />
 
@@ -229,10 +259,6 @@ export default function Truck({ angle }: { angle: MotionValue<number> }) {
         stroke={INK}
         strokeWidth="3"
       />
-
-      <Wheel cx={104} angle={angle} />
-      <Wheel cx={182} angle={angle} />
-      <Wheel cx={500} angle={angle} />
     </svg>
   );
 }
