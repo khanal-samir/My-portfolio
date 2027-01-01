@@ -43,6 +43,12 @@ export default function RootLayout({
       <body
         className={`${yatra.variable} ${mukta.variable} ${jetbrainsMono.variable} font-body relative min-h-screen overflow-x-clip text-[17px] antialiased`}
       >
+        {/* Before first paint, so a repainted truck never flashes red */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var p=localStorage.getItem("paint");if(p==="blue"||p==="green")document.documentElement.dataset.paint=p}catch(e){}`,
+          }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

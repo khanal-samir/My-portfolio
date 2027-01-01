@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Megaphone, Truck as TruckIcon } from "lucide-react";
+import { Megaphone, PackagePlus, Truck as TruckIcon } from "lucide-react";
 import { honk } from "../../lib/horn";
 import { STOPS } from "../../lib/stops";
 import { AppleHelloEffectNepali } from "../ui/apple-hello-effect-nepali";
+import { createCargo, CRATE_RATIO, LOADS } from "./cargo";
+import { CRATES, Fallen, Load } from "./crates";
 import {
   AXLES,
   createDrive,
@@ -28,6 +30,8 @@ import {
   Stars,
   TILE,
 } from "./scenery";
+import { repaint } from "./paint";
+import { Lamp, LightsButton, PaintButton, tool } from "./tools";
 import Truck from "./truck";
 
 // A press shorter than this is a click, not a hold
@@ -51,7 +55,7 @@ function Layer({
     <div
       data-depth={depth}
       data-offset={offset}
-      className={`absolute left-0 will-change-transform ${className}`}
+      className={`absolute will-change-transform ${className}`}
       style={{ transform: `translateX(${-offset}px)` }}
     >
       {children}
@@ -66,7 +70,16 @@ export default function Scene() {
   const hornRef = useRef<HTMLButtonElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
   const liveRef = useRef<HTMLParagraphElement>(null);
-  const api = useRef<{ drive: Drive; wake: () => void }>();
+  const noteRef = useRef<HTMLParagraphElement>(null);
+  const driveRef = useRef<HTMLButtonElement>(null);
+  const api = useRef<{
+    drive: Drive;
+    wake: () => void;
+    jolt: () => void;
+    load: (i?: number) => void;
+  }>();
+  // Something is lying on the road
+  const [missing, setMissing] = useState(false);
   const pointer = useRef<{
     id: number;
     x: number;
@@ -94,6 +107,8 @@ export default function Scene() {
     const tassels = all<SVGElement>("[data-tassels]");
     const body = scene.querySelector<HTMLElement>("[data-body]")!;
     const herd = scene.querySelector<HTMLElement>("[data-goats]")!;
+    const riding = all("[data-crate]");
+    const fallen = all<HTMLElement>("[data-fallen]");
     const gauge = scene.querySelector<HTMLElement>("[data-gauge]")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const hint = hintRef.current!;
@@ -108,13 +123,47 @@ export default function Scene() {
     let seen = true;
     let current = 0;
     let announced = 0;
+    let left = 0;
+    let wide = true;
+    let cargo = createCargo(LOADS.wide);
+    let noteTimer: ReturnType<typeof setTimeout>;
 
     const say = (text: string) => {
       liveRef.current!.textContent = text;
     };
 
+    /** Screen position, from the middle, of a crate's seat on the roof. */
+    const seat = (x: number) => ({
+      at: left - drive.view().back + (x + cargo.width / 2) * unit,
+      up: 72 + 230 * unit,
+    });
+
+    function onBump(strength: number, axle: number, throws: boolean) {
+      cargo.jolt(strength, axle);
+      // Fast over a breaker, and the back wheels flick one off
+      const i = cargo.last();
+      if (!throws || axle !== 0 || strength < 0.5 || i < 0) return;
+      const { at, up } = seat(cargo.crates[i].x);
+      const s = drive.view();
+      // It must still be on screen from the next stop, or nobody could tap it
+      const stop = (Math.floor(s.r / STOP_GAP) + 1) * STOP_GAP;
+      cargo.throwOff(i, s.r + at, up, s.v, stop - half + 34);
+      setMissing(true);
+      // Its own live region, so arriving at a stop does not talk over it
+      const note = noteRef.current!;
+      note.textContent = `Dropped ${CRATES[i].name}`;
+      note.dataset.show = "true";
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => {
+        delete note.dataset.show;
+        note.textContent = "";
+      }, 2600);
+    }
+
     function onDrive(e: DriveEvent) {
-      if (e.type === "blocked") {
+      if (e.type === "bump") {
+        onBump(e.strength, e.axle, e.driven && e.forward);
+      } else if (e.type === "blocked") {
         hornRef.current!.dataset.nudge = "true";
         hint.textContent = "Goats on the road. Sound the horn!";
         say("Goats on the road. Press Horn please to move them.");
@@ -144,9 +193,34 @@ export default function Scene() {
         el.style.transform = `translate3d(${-(((d % TILE) + TILE) % TILE)}px,0,0)`;
       }
 
+      truck.style.translate = `${-s.back}px 0`;
+      cargo.crates.forEach((c, i) => {
+        const aboard = c.state === "aboard";
+        riding[i].style.visibility = aboard ? "" : "hidden";
+        if (aboard)
+          riding[i].style.transform =
+            `translate3d(${(c.x - cargo.homes[i]) * unit}px,${-c.y * unit}px,0)`;
+
+        const el = fallen[i];
+        let d = c.at - s.r;
+        let up = c.up;
+        if (c.state === "returning") {
+          const to = seat(cargo.homes[i]);
+          const e = c.t * c.t * (3 - 2 * c.t);
+          d += (to.at - d) * e;
+          up += (to.up - up) * e + Math.sin(Math.PI * c.t) * 70;
+        }
+        const shown = !aboard && Math.abs(d) < half + 40;
+        el.style.visibility = shown ? "visible" : "hidden";
+        if (!shown) return;
+        el.style.transform = `translate3d(${d - el.offsetWidth / 2}px,${-up}px,0)`;
+        (el.firstElementChild as HTMLElement).style.transform =
+          `rotate(${c.state === "returning" ? 0 : c.turn}deg)`;
+      });
+
       const tilt = Math.atan2(s.front - s.rear, AXLES[2] - 143);
       body.style.transform = `translate3d(0,${((s.rear + s.front) / 2) * unit}px,0) rotate(${tilt}rad)`;
-      const turn = s.r / (30 * unit);
+      const turn = (s.r - s.back) / (30 * unit);
       wheels.forEach((el, i) => {
         el.style.transform = `translate3d(0,${-s.lift[i] * unit}px,0) rotate(${turn}rad)`;
       });
@@ -193,10 +267,11 @@ export default function Scene() {
       last = now;
       while (owed >= STEP) {
         drive.step();
+        cargo.step(STEP, drive.view().a);
         owed -= STEP;
       }
       paint();
-      frame = drive.busy() ? requestAnimationFrame(tick) : 0;
+      frame = drive.busy() || cargo.busy() ? requestAnimationFrame(tick) : 0;
     }
 
     function wake() {
@@ -214,11 +289,27 @@ export default function Scene() {
     function measure() {
       half = scene.clientWidth / 2;
       const width = truck.offsetWidth;
-      const left = truck.offsetLeft - half;
+      left = truck.offsetLeft - half;
       unit = width / 600;
-      drive.measure(AXLES.map((cx) => left + cx * unit));
-      // Just ahead of the bumper, but always fully on screen
-      herdAt = Math.min(left + width + 8, half - herd.offsetWidth - 6);
+      // Just ahead of the bumper, but always fully on screen. Where the two
+      // would meet, the truck backs off instead.
+      const ahead = left + width + 8;
+      herdAt = Math.min(ahead, half - herd.offsetWidth - 6);
+      drive.measure(
+        AXLES.map((cx) => left + cx * unit),
+        ahead - herdAt,
+      );
+      if (matchMedia("(min-width: 500px)").matches !== wide) {
+        wide = !wide;
+        cargo = createCargo(wide ? LOADS.wide : LOADS.narrow);
+        setMissing(false);
+      }
+      for (const el of fallen) {
+        const size = cargo.width * unit;
+        (el.firstElementChild as HTMLElement).style.width = `${size}px`;
+        (el.firstElementChild as HTMLElement).style.height =
+          `${size * CRATE_RATIO}px`;
+      }
       if (!still.matches) paint();
     }
 
@@ -242,7 +333,13 @@ export default function Scene() {
     function onPreference() {
       if (!still.matches) return measure();
       sleep();
-      for (const el of [body, ...wheels, ...tassels]) el.style.transform = "";
+      // Everything back where the page drew it
+      cargo = createCargo(wide ? LOADS.wide : LOADS.narrow);
+      setMissing(false);
+      truck.style.translate = "";
+      for (const el of [body, ...wheels, ...tassels, ...riding])
+        el.style.transform = el.style.visibility = "";
+      for (const el of fallen) el.style.visibility = "";
     }
 
     const sizes = new ResizeObserver(measure);
@@ -273,9 +370,27 @@ export default function Scene() {
     window.addEventListener("blur", onBlur);
     document.addEventListener("visibilitychange", onHidden);
     still.addEventListener("change", onPreference);
-    api.current = { drive, wake };
+    api.current = {
+      drive,
+      wake,
+      jolt: () => cargo.jolt(0.4, 2),
+      load(i) {
+        cargo.crates.forEach((c, n) => {
+          if (i !== undefined && i !== n) return;
+          // Out of sight, it is simply back where it belongs
+          const far = Math.abs(c.at - drive.view().r) > half;
+          cargo.load(n);
+          if (far && c.state === "returning") c.t = 1;
+        });
+        setMissing(
+          cargo.crates.some((c) => c.state === "falling" || c.state === "road"),
+        );
+        wake();
+      },
+    };
     return () => {
       sleep();
+      clearTimeout(noteTimer);
       sizes.disconnect();
       view.disconnect();
       truck.removeEventListener("animationend", landed);
@@ -294,7 +409,7 @@ export default function Scene() {
     api.current.wake();
   }
 
-  // Dragging the road: it stays under the finger
+  // Dragging pulls the truck along, by as far as the pointer moves
   function down(e: React.PointerEvent) {
     if (pointer.current || e.button !== 0) return;
     if ((e.target as Element).closest("[data-nodrag]")) return;
@@ -335,7 +450,7 @@ export default function Scene() {
     const flung = e.type === "pointerup" && e.timeStamp - to[0] < 80;
     const ms = to[0] - from[0];
     const velocity = flung && ms > 0 ? ((to[1] - from[1]) / ms) * 1000 : 0;
-    act((d) => d.fling(-velocity));
+    act((d) => d.fling(velocity));
   }
 
   function press(e: React.PointerEvent<HTMLButtonElement>) {
@@ -375,9 +490,22 @@ export default function Scene() {
     );
     act((d) => {
       d.hop();
+      api.current!.jolt();
       // Only goats that can be seen take any notice
       if (GOATS_AT - d.view().r < 500) d.clearGoats();
     });
+  }
+
+  function paintTruck() {
+    const body =
+      sceneRef.current!.querySelector<SVGSVGElement>("[data-body] > svg")!;
+    liveRef.current!.textContent = `Truck painted ${repaint(body)}.`;
+  }
+
+  function loadUp() {
+    api.current?.load();
+    // This button is about to go; do not drop the keyboard on the floor
+    driveRef.current?.focus({ preventScroll: true });
   }
 
   return (
@@ -393,10 +521,10 @@ export default function Scene() {
       }}
     >
       <Stars />
-      <Layer depth={0.04} offset={120} className="top-0">
+      <Layer depth={0.04} className="left-1/2 top-0 -ml-[1800px]">
         <Clouds />
       </Layer>
-      <Layer depth={0.1} offset={260} className="bottom-[20px]">
+      <Layer depth={0.1} offset={260} className="bottom-[20px] left-0">
         <Peaks />
       </Layer>
 
@@ -408,19 +536,19 @@ export default function Scene() {
         />
       </div>
 
-      <Layer depth={0.22} className="bottom-[60px]">
+      <Layer depth={0.22} className="bottom-[60px] left-0">
         <FarHills />
       </Layer>
-      <Layer depth={0.45} className="bottom-[70px]">
+      <Layer depth={0.45} className="bottom-[70px] left-0">
         <NearHills />
       </Layer>
 
       <div className="absolute inset-x-0 bottom-0 h-[150px] bg-[var(--verge)]" />
-      <Layer depth={1} className="bottom-[146px]">
+      <Layer depth={1} className="bottom-[146px] left-1/2 -ml-[1800px]">
         <Roadside />
       </Layer>
       <div className="absolute inset-x-0 bottom-0 h-[124px] border-t-4 border-solid border-black/25 bg-[var(--road)]" />
-      <Layer depth={1} className="bottom-[66px]">
+      <Layer depth={1} className="bottom-[66px] left-0">
         <RoadDashes />
       </Layer>
       <SpeedBreakers />
@@ -444,17 +572,45 @@ export default function Scene() {
         ))}
       </nav>
 
+      <PaintButton onPaint={paintTruck} />
+      <LightsButton />
+      {missing && (
+        <button
+          type="button"
+          data-nodrag
+          onClick={loadUp}
+          className={`${tool} right-2 top-[4.5rem] sm:right-4`}
+        >
+          <PackagePlus className="size-5" aria-hidden />
+          Load up
+        </button>
+      )}
+      <p
+        ref={noteRef}
+        role="status"
+        className="sign sign-plain pointer-events-none absolute left-3 top-[9rem] px-2.5 py-0.5 text-sm font-semibold opacity-0 data-[show]:opacity-100 sm:left-4 sm:top-[28%]"
+      />
+
       <div
         ref={truckRef}
         className="drive-in pointer-events-none absolute bottom-[72px] left-1/2 -ml-[min(44vw,290px)] w-[min(84vw,560px)]"
       >
-        <Truck />
+        <Truck load={<Load />} />
         <button
           type="button"
           aria-label="Give the truck a bounce"
           onClick={() => act((d) => d.bounce())}
           className="pointer-events-auto absolute inset-x-0 bottom-0 top-[12%] motion-safe:cursor-[inherit] motion-reduce:hidden"
         />
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          onClick={paintTruck}
+          // The flower on the crest
+          className="pointer-events-auto absolute left-[77.3%] top-[12.4%] size-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full"
+        />
+        <Lamp />
         <svg
           ref={wavesRef}
           viewBox="0 0 60 80"
@@ -469,6 +625,7 @@ export default function Scene() {
         </svg>
       </div>
 
+      <Fallen onPick={(i) => api.current?.load(i)} />
       <Goats />
 
       <div className="absolute inset-x-0 bottom-2 mx-auto flex max-w-5xl items-center justify-center gap-3 px-4 sm:justify-between">
@@ -476,10 +633,11 @@ export default function Scene() {
           ref={hintRef}
           className="relative hidden rounded bg-[var(--road)] px-2 text-base text-white/90 motion-reduce:invisible sm:block"
         >
-          Pull the road to drive
+          Drag the truck to drive
         </p>
         <div className="flex gap-2 sm:gap-3" data-nodrag>
           <button
+            ref={driveRef}
             type="button"
             onPointerDown={press}
             onPointerUp={letGo}

@@ -20,7 +20,7 @@ function TruckFromAbove() {
         width="34"
         height="52"
         rx="3"
-        fill="var(--paint-red)"
+        fill="var(--truck-body)"
         stroke="var(--ink)"
         strokeWidth="2.5"
       />
@@ -30,7 +30,7 @@ function TruckFromAbove() {
         width="24"
         height="42"
         rx="2"
-        fill="var(--paint-blue)"
+        fill="var(--truck-panel)"
         stroke="var(--paint-gold)"
         strokeWidth="2.5"
       />

@@ -65,8 +65,32 @@
     --paint-white: #fdf9ef;
     --ink: #18204a;
 
+    /* The hero, ridge and top-down trucks. The paint button swaps these. */
+    --truck-body: var(--paint-red);
+    --truck-trim: var(--paint-blue);
+    --truck-panel: var(--paint-blue-deep);
+    --truck-lower: var(--paint-blue);
+    --truck-crest: var(--paint-green);
+    --truck-shadow: var(--paint-red);
+
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  html[data-paint="blue"] {
+    --truck-body: var(--paint-blue);
+    --truck-trim: var(--paint-red);
+    --truck-panel: var(--paint-red-deep);
+    --truck-lower: var(--paint-red);
+    --truck-shadow: var(--ink);
+  }
+
+  html[data-paint="green"] {
+    --truck-body: var(--paint-green);
+    --truck-panel: var(--paint-green-deep);
+    --truck-lower: var(--paint-red);
+    --truck-crest: var(--paint-red);
+    --truck-shadow: var(--ink);
   }
 
   /* Yatra One ships a single weight; never let the browser fake a bold. */
@@ -245,6 +269,24 @@ html.dark ::selection {
 @keyframes spin-in {
   from {
     transform: rotate(-40rad);
+  }
+}
+
+/* Too wide a screen for two truck widths to start it out of sight */
+@media (min-width: 1700px) {
+  @keyframes drive-in {
+    from {
+      transform: translateX(calc(-50vw - 60%));
+    }
+  }
+}
+
+/* The greeting is written stroke by stroke; without motion it is just there */
+@media (prefers-reduced-motion: reduce) {
+  svg[lang="ne"] path {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
   }
 }
 

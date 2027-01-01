@@ -8,10 +8,10 @@ export const STEP = 1 / 120;
 export const STOP_GAP = 900;
 export const TOP_SPEED = 700;
 /** Speed breakers sit this far past each stop. */
-export const BUMP_AT = 640;
+export const BUMP_AT = 450;
 export const BUMP_HALF = 30;
 /** Where the goats make the truck wait. */
-export const GOATS_AT = 500;
+export const GOATS_AT = 520;
 
 /** Axle positions in the truck's 600-unit drawing: two rear, one front. */
 export const AXLES = [104, 182, 500] as const;
@@ -22,7 +22,16 @@ const GOAT_BRAKE = 620;
 const BUMP_HEIGHT = 11;
 
 export type DriveEvent =
-  | { type: "bump"; strength: number }
+  | {
+      type: "bump";
+      /** 0 to 1, as a share of top speed. */
+      strength: number;
+      /** 0 is the rearmost axle, 2 the front. */
+      axle: number;
+      /** False when only page scroll is moving the road. */
+      driven: boolean;
+      forward: boolean;
+    }
   | { type: "blocked" }
   | { type: "cleared" };
 
@@ -77,6 +86,14 @@ export function createDrive(emit: (e: DriveEvent) => void, goatsMet: boolean) {
   const fringe = spring(104, 3.4);
   const lift = [0, 0, 0];
   let offsets: number[] = [0, 0, 0];
+  // How far the truck must back off so goats have road of their own
+  let goatRoom = 0;
+  const back = spring(120, 21);
+  const backTarget = () => {
+    if (goats === "gone") return wait > 0 ? back.p : 0;
+    // Starts early to make up for the spring's lag
+    return clamp(goatRoom + 90 - (GOATS_AT - r()), 0, goatRoom);
+  };
 
   const r = () => x + scroll.p;
   const stopAfter = (from: number, way: number) =>
@@ -90,18 +107,16 @@ export function createDrive(emit: (e: DriveEvent) => void, goatsMet: boolean) {
     cruise = max;
   }
 
-  /** Having slowed down, ease into a stop if one is close enough. */
+  /** Having slowed down, always ease into a stop. */
   function maybeSettle() {
     if (!settle) return;
-    const way = v >= 0 ? 1 : -1;
-    const ahead = stopAfter(r(), way);
-    const reach = goats !== "gone" && ahead > GOATS_AT && r() <= GOATS_AT;
-    if (Math.abs(ahead - r()) < 450 && !reach && Math.abs(v) > 20)
-      seek(ahead, Math.max(Math.abs(v), 200));
-    else if (Math.abs(v) < 60) {
-      const near = Math.round(r() / STOP_GAP) * STOP_GAP;
-      if (Math.abs(near - r()) < 200) seek(near, 240);
-    }
+    if (Math.abs(v) > 1) dir = Math.sign(v);
+    const ahead = stopAfter(r(), dir);
+    const behind = ahead - dir * STOP_GAP;
+    // A small nudge returns to where it came from; anything more rolls on
+    const short = Math.abs(r() - behind) < 80 && Math.abs(v) < 160;
+    // Slow enough that settling alone never shakes a crate loose
+    seek(short ? behind : ahead, Math.max(Math.abs(v), 320));
   }
 
   function block() {
@@ -161,21 +176,28 @@ export function createDrive(emit: (e: DriveEvent) => void, goatsMet: boolean) {
     accel += (clamp((speed - slow) / 0.08, -900, 900) - accel) * (STEP / 0.06);
 
     for (let i = 0; i < AXLES.length; i++) {
-      const d = wrap(BUMP_AT - now - offsets[i], STOP_GAP);
+      const d = wrap(BUMP_AT - now - offsets[i] + back.p, STOP_GAP);
       const up =
         Math.abs(d) < BUMP_HALF
           ? BUMP_HEIGHT * Math.cos((d / BUMP_HALF) * (Math.PI / 2)) ** 2
           : 0;
-      if (up && !lift[i] && Math.abs(speed) > 60) {
-        const strength = Math.min(1, Math.abs(speed) / TOP_SPEED);
+      if (up && !lift[i] && Math.abs(slow) > 60) {
+        const strength = Math.min(1, Math.abs(slow) / TOP_SPEED);
         (i < 2 ? rear : front).v -= 95 * strength;
         tassel.v += 60 * strength;
         fringe.v -= 50 * strength;
-        emit({ type: "bump", strength });
+        emit({
+          type: "bump",
+          strength,
+          axle: i,
+          driven: mode !== "idle",
+          forward: slow > 0,
+        });
       }
       lift[i] = up;
     }
 
+    back.to(backTarget());
     rear.to(accel * 0.011 - (lift[0] + lift[1]) * 0.4);
     front.to(-accel * 0.011 - lift[2] * 0.8);
     rear.p = clamp(rear.p, -13, 11);
@@ -200,12 +222,14 @@ export function createDrive(emit: (e: DriveEvent) => void, goatsMet: boolean) {
         rear.still(accel * 0.011) &&
         front.still(-accel * 0.011) &&
         tassel.still() &&
-        fringe.still()
+        fringe.still() &&
+        back.still(backTarget())
       );
     },
     view: () => ({
       r: r(),
-      v: speed,
+      back: back.p,
+      v: slow,
       a: accel,
       rear: rear.p,
       front: front.p,
@@ -215,8 +239,9 @@ export function createDrive(emit: (e: DriveEvent) => void, goatsMet: boolean) {
       goats,
       resting: mode === "idle",
     }),
-    measure(axleOffsets: number[]) {
+    measure(axleOffsets: number[], room: number) {
       offsets = axleOffsets;
+      goatRoom = room;
     },
 
     /** Page scroll moves the road, and cancels any settling of our own. */
@@ -233,7 +258,8 @@ export function createDrive(emit: (e: DriveEvent) => void, goatsMet: boolean) {
     },
 
     hold(way = 1) {
-      pressedFrom = mode === "seek" ? target : r();
+      // A scheduled departure is dropped, not queued behind
+      pressedFrom = mode === "seek" && wait <= 0 ? target : r();
       mode = "held";
       dir = way;
       settle = true;
@@ -246,8 +272,9 @@ export function createDrive(emit: (e: DriveEvent) => void, goatsMet: boolean) {
       if (tapped) seek(stopAfter(pressedFrom, dir), TOP_SPEED);
     },
     go(way: number) {
-      const from = mode === "seek" ? target : r();
+      const from = mode === "seek" && wait <= 0 ? target : r();
       settle = true;
+      dir = way;
       wait = 0;
       seek(stopAfter(from, way), TOP_SPEED);
       if (way > 0 && goats === "blocking") emit({ type: "blocked" });
@@ -260,10 +287,11 @@ export function createDrive(emit: (e: DriveEvent) => void, goatsMet: boolean) {
       grabbedAt = x;
       wall = Math.max(GOATS_AT, r());
     },
-    /** `dx` is how far the pointer is from where it grabbed, 1:1. */
+    /** `dx` is how far the truck has been pulled from where it was grabbed. */
     drag(dx: number) {
       if (mode !== "grab") return;
-      x = grabbedAt - dx;
+      if (dx) dir = Math.sign(dx);
+      x = grabbedAt + dx;
       const over = r() - wall;
       if (goats !== "gone" && over > 0) {
         x = wall + 26 * (1 - Math.exp(-over / 70)) - scroll.p;
@@ -274,6 +302,7 @@ export function createDrive(emit: (e: DriveEvent) => void, goatsMet: boolean) {
       if (mode !== "grab") return;
       mode = "coast";
       v = clamp(velocity, -2400, 2400);
+      if (Math.abs(v) > 1) dir = Math.sign(v);
       if (goats !== "gone" && r() > wall) seek(wall, 200);
       else if (Math.abs(v) < 300) maybeSettle();
     },
@@ -294,11 +323,18 @@ export function createDrive(emit: (e: DriveEvent) => void, goatsMet: boolean) {
      */
     clearGoats(left = false) {
       if (goats === "gone") return;
+      const stuck = goats === "blocking" && GOATS_AT - r() < 40;
       goats = "gone";
       if (left) {
-        if (mode !== "idle") mode = "idle";
-        v = 0;
-      } else if (mode === "seek") wait = 1; // let them get out of the way
+        mode = "idle";
+        v = back.p = back.v = 0;
+      } else if (stuck && mode !== "held" && mode !== "grab") {
+        // The payoff: let them get out of the way, then roll on
+        settle = true;
+        const next = stopAfter(r(), 1);
+        seek(mode === "seek" ? Math.max(target, next) : next, TOP_SPEED);
+        wait = 1;
+      }
       emit({ type: "cleared" });
     },
   };

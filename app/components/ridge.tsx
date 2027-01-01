@@ -127,7 +127,7 @@ export default function Ridge({ weeks }: { weeks: Week[] }) {
               width="38"
               height="24"
               rx="2"
-              fill="var(--paint-red)"
+              fill="var(--truck-body)"
               stroke="var(--ink)"
               strokeWidth="2.5"
             />

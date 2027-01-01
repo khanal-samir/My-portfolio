@@ -17,7 +17,7 @@ function Wheel({ cx }: { cx: number }) {
     >
       <svg viewBox="-32 -32 64 64" className="spin-in block h-auto w-full">
         <circle r="30" fill="#232842" stroke="#525b8c" strokeWidth="2" />
-        <circle r="18" fill="var(--paint-red)" stroke={INK} strokeWidth="3" />
+        <circle r="18" fill="var(--truck-body)" stroke={INK} strokeWidth="3" />
         {[0, 60, 120, 180, 240, 300].map((a) => (
           <circle
             key={a}
@@ -95,13 +95,16 @@ const scallops = (from: number, to: number, y: number, r: number) => {
  * Side view, facing right. The scene moves `data-body`, `data-wheel` and
  * `data-tassels` itself.
  */
-export default function Truck() {
+export default function Truck({ load }: { load?: React.ReactNode }) {
   return (
     <div className="relative" aria-hidden>
       <div data-body className="origin-[53.6%_87%] will-change-transform">
         <Body />
         <Tassels odd={0} />
         <Tassels odd={1} />
+        {load}
+        {/* The kite's string will be tied here, at the rear of the roof */}
+        <span data-kite-anchor className="absolute left-[3%] top-[13.5%]" />
       </div>
       {AXLES.map((cx) => (
         <Wheel key={cx} cx={cx} />
@@ -137,7 +140,7 @@ function Body() {
         width="392"
         height="168"
         rx="5"
-        fill="var(--paint-red)"
+        fill="var(--truck-body)"
         stroke={INK}
         strokeWidth="4"
       />
@@ -147,7 +150,7 @@ function Body() {
         width="392"
         height="20"
         rx="5"
-        fill="var(--paint-blue)"
+        fill="var(--truck-trim)"
         stroke={INK}
         strokeWidth="4"
       />
@@ -163,7 +166,7 @@ function Body() {
         width="360"
         height="78"
         rx="10"
-        fill="var(--paint-blue-deep)"
+        fill="var(--truck-panel)"
         stroke="var(--paint-gold)"
         strokeWidth="4"
       />
@@ -174,7 +177,7 @@ function Body() {
             x={210 + o}
             y={125 + o}
             fontSize="49"
-            fill="var(--paint-red)"
+            fill="var(--truck-shadow)"
           >
             Samir Khanal
           </text>
@@ -192,7 +195,7 @@ function Body() {
       {/* Crest over the cab */}
       <path
         d="M404 56 V30 Q432 34 444 16 Q464 2 484 16 Q496 34 524 30 V56Z"
-        fill="var(--paint-green)"
+        fill="var(--truck-crest)"
         stroke={INK}
         strokeWidth="4"
         strokeLinejoin="round"
@@ -209,7 +212,7 @@ function Body() {
       />
       <path
         d="M414 160H558V204H414Z"
-        fill="var(--paint-blue)"
+        fill="var(--truck-lower)"
         stroke={INK}
         strokeWidth="4"
       />
@@ -255,7 +258,7 @@ function Body() {
         width="12"
         height="16"
         rx="3"
-        fill="var(--paint-red)"
+        fill="var(--truck-body)"
         stroke={INK}
         strokeWidth="3"
       />
