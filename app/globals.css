@@ -1484,6 +1484,7 @@ html:not(.js)
   text-decoration: underline;
 }
 .prose-cell code {
+  overflow-wrap: anywhere;
   padding: 2px 5px;
   background: var(--cell-2);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
