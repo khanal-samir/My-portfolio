@@ -78,7 +78,10 @@ function Stone({ month, year }: { month: string; year: string }) {
 
 export default function Experience() {
   return (
-    <section className="mx-auto w-full max-w-5xl px-4">
+    <section
+      id="experience"
+      className="mx-auto w-full max-w-5xl scroll-mt-20 px-4"
+    >
       <h2 className="font-heading text-4xl leading-tight md:text-5xl">
         The road so far
       </h2>

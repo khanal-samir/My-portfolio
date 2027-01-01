@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navLinks } from "../lib/data";
+import { email, navLinks } from "../lib/data";
 import ThemeToggle from "./theme-toggle";
 
 const item =
@@ -22,7 +22,7 @@ export default function Navbar() {
           <span className="hidden sm:inline">Samir Khanal</span>
           <span className="sm:hidden">SK</span>
         </Link>
-        <div className="flex items-center gap-4 sm:gap-6">
+        <div className="flex items-center gap-3 sm:gap-6">
           {navLinks
             .filter(({ href }) => href !== "/")
             .map(({ href, label }) => {
@@ -45,6 +45,9 @@ export default function Navbar() {
             className={item}
           >
             Resume
+          </a>
+          <a href={`mailto:${email}`} className={item}>
+            Email
           </a>
           <ThemeToggle />
         </div>

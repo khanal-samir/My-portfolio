@@ -23,13 +23,18 @@ export default function Stack() {
   const panel = useRef<HTMLDivElement>(null);
   const [moved, setMoved] = useState(false);
   const [resets, setResets] = useState(0);
-  const top = useRef(1);
+  // Last touched on top, with z-indexes that stay as low as the sticker count
+  const pile = useRef<HTMLLIElement[]>([]);
+  function raise(el: HTMLLIElement) {
+    pile.current = [...pile.current.filter((o) => o !== el), el];
+    pile.current.forEach((o, i) => (o.style.zIndex = String(i + 1)));
+  }
   // Touch keeps its scroll; dragging is for mouse and pen
   const [canDrag, setCanDrag] = useState(false);
   useEffect(() => setCanDrag(matchMedia("(pointer: fine)").matches), []);
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4">
+    <section id="stack" className="mx-auto w-full max-w-5xl scroll-mt-20 px-4">
       <div className="flex min-h-12 flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <h2 className="font-heading text-4xl leading-tight md:text-5xl">
           What I load up with
@@ -54,7 +59,7 @@ export default function Stack() {
       </div>
       <div className="mt-6 overflow-hidden rounded-2xl border-4 border-solid border-[var(--ink)] bg-[var(--paint-green)]">
         <div className="m-2.5 rounded-xl border-4 border-solid border-[var(--paint-gold)] bg-[var(--paint-green-deep)] sm:m-4">
-          <div ref={panel} className="p-5 sm:p-9">
+          <div ref={panel} className="isolate p-5 sm:p-9">
             <ul className="flex flex-wrap justify-center gap-x-3 gap-y-3.5 sm:gap-x-4 sm:gap-y-5">
               {techStack.map(({ name, icon: Icon }, i) => (
                 <Sticker
@@ -63,7 +68,7 @@ export default function Stack() {
                   panel={panel}
                   canDrag={canDrag}
                   resets={resets}
-                  raise={() => ++top.current}
+                  raise={raise}
                   onMove={() => setMoved(true)}
                 >
                   <Icon className="size-5 shrink-0 sm:size-6" aria-hidden />
@@ -95,7 +100,7 @@ function Sticker({
   panel: React.RefObject<HTMLDivElement>;
   canDrag: boolean;
   resets: number;
-  raise: () => number;
+  raise: (el: HTMLLIElement) => void;
   onMove: () => void;
   children: React.ReactNode;
 }) {
@@ -123,7 +128,7 @@ function Sticker({
       dragMomentum={!reduceMotion}
       dragTransition={{ power: 0.25, timeConstant: 160 }}
       onPointerDown={() => {
-        if (canDrag && ref.current) ref.current.style.zIndex = String(raise());
+        if (canDrag && ref.current) raise(ref.current);
       }}
       onDragStart={onMove}
       initial={false}
