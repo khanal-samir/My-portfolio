@@ -11,11 +11,11 @@ export default function RecentProjects() {
   return (
     <section
       data-thread
-      className="relative isolate overflow-hidden bg-[linear-gradient(var(--sky-2),var(--sky-3))] px-6 pb-24 pt-20 md:pt-28"
+      className="relative isolate overflow-hidden bg-[linear-gradient(var(--sky-2),var(--sky-3))] pb-24 pt-20 md:pt-28"
     >
       <Cloud className="absolute left-[6%] top-10 -z-10 w-44 opacity-80" />
       <Cloud className="absolute right-[-3rem] top-[30%] -z-10 w-64 opacity-60" />
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl px-5">
         <h2 className="font-heading text-5xl leading-tight md:text-7xl">
           Projects
         </h2>

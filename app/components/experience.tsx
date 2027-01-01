@@ -6,17 +6,17 @@ import Job from "./job";
 const HOUSES = [
   {
     wall: "bg-[var(--brick)] text-[#fffdf7] bg-[repeating-linear-gradient(transparent_0_15px,rgba(0,0,0,0.14)_15px_17px)]",
-    place: "md:mr-24",
+    place: "md:mr-40",
     trim: "#e8ddc8",
   },
   {
     wall: "bg-[#f4b942] text-[#1c2056] dark:bg-[#6b4a1c] dark:text-[#fff8e8]",
-    place: "md:ml-24",
+    place: "md:ml-40",
     trim: "#8d3b2c",
   },
   {
     wall: "bg-[#a9d5c6] text-[#1c2056] dark:bg-[#1d4a4c] dark:text-[#eefaf5]",
-    place: "md:mx-12",
+    place: "md:mx-20",
     trim: "#fffdf7",
   },
 ];
@@ -56,8 +56,8 @@ function Roof({ i }: { i: number }) {
 
 export default function Experience() {
   return (
-    <section data-thread className="bg-[var(--wall)] px-5 pb-20 pt-20">
-      <div className="mx-auto max-w-5xl">
+    <section data-thread className="bg-[var(--wall)] pb-20 pt-20">
+      <div className="mx-auto max-w-6xl px-5">
         <h2 className="font-heading text-5xl leading-tight md:text-7xl">
           Experience
         </h2>

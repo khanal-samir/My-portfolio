@@ -76,6 +76,8 @@ export default function KiteFlight({
     let visible = true;
     let armed = false; // no cuts until someone is flying
     let dragging: number | null = null;
+    let swept: Pt[] = []; // our string on the previous frame
+    let seenAt: (Pt & { t: number }) | null = null; // last pointer sample
     const grab: Pt = { x: 0, y: 0 };
     const cut = { on: false, x: 0, y: 0, vy: 0, t: 0 };
     let revive: ReturnType<typeof setTimeout> | undefined;
@@ -144,12 +146,17 @@ export default function KiteFlight({
       });
     }
 
+    const rivalBend = (): Pt => ({
+      x: (R.x + RE.x) / 2 - 18,
+      y: (R.y + RE.y) / 2 + 30,
+    });
+
     function placeRival() {
       const s = rivalEl.offsetWidth;
       rivalEl.style.transform = `translate3d(${R.x - s / 2}px, ${R.y - s / 2}px, 0) rotate(-14deg)`;
       rivalLineEl.setAttribute(
         "d",
-        `M${R.x} ${R.y + 4}Q${(R.x + RE.x) / 2 - 18} ${(R.y + RE.y) / 2 + 30} ${RE.x} ${RE.y}`,
+        `M${R.x} ${R.y + 4}Q${rivalBend().x} ${rivalBend().y} ${RE.x} ${RE.y}`,
       );
     }
 
@@ -176,6 +183,7 @@ export default function KiteFlight({
       ctrlVel.x = ctrlVel.y = 0;
       hang();
       paint();
+      swept = [];
     }
 
     function doCut(at: Pt) {
@@ -207,18 +215,60 @@ export default function KiteFlight({
       rivalEl.style.transition = "none";
     }
 
-    function checkCut() {
-      if (!armed || cut.on || Math.hypot(vel.x, vel.y) < 280) return;
-      const q = (t: number): Pt => ({
-        x: (1 - t) ** 2 * L.x + 2 * (1 - t) * t * ctrl.x + t * t * pos.x,
-        y: (1 - t) ** 2 * L.y + 2 * (1 - t) * t * ctrl.y + t * t * pos.y,
+    const curve = (a: Pt, c: Pt, b: Pt) =>
+      Array.from({ length: 15 }, (_, i) => {
+        const t = i / 14;
+        const u = 1 - t;
+        return {
+          x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
+          y: u * u * a.y + 2 * u * t * c.y + t * t * b.y,
+        };
       });
-      let prev = q(0);
-      for (let i = 1; i <= 12; i++) {
-        const next = q(i / 12);
-        const hit = crosses(prev, next, R, RE);
+
+    // Their line as it is drawn, plus the height of their kite above it
+    const theirs = () => [
+      { x: R.x, y: R.y - 34 },
+      ...curve({ x: R.x, y: R.y + 4 }, rivalBend(), RE),
+    ];
+
+    function meets(a: Pt, b: Pt, line: Pt[]) {
+      for (let i = 1; i < line.length; i++) {
+        const hit = crosses(a, b, line[i - 1], line[i]);
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    // Each frame: do the strings cross, or did ours jump over theirs since the
+    // last one? A slow drift is not a cut.
+    function checkCut() {
+      const ours = curve(L, ctrl, pos);
+      const before = swept;
+      swept = ours;
+      if (!armed || cut.on || Math.hypot(vel.x, vel.y) < 120) return;
+      const line = theirs();
+      for (let i = 1; i < ours.length; i++) {
+        const hit =
+          meets(ours[i - 1], ours[i], line) ??
+          (before[i] && meets(before[i], ours[i], line));
         if (hit) return doCut(hit);
-        prev = next;
+      }
+    }
+
+    // A fast sweep of the hand across their line cuts it too, even though the
+    // kite itself lags behind the pointer
+    function sweep(e: PointerEvent) {
+      const now = { ...local(e), t: e.timeStamp };
+      const from = seenAt;
+      seenAt = now;
+      if (!from || cut.on || now.t - from.t > 120) return;
+      const dist = Math.hypot(now.x - from.x, now.y - from.y);
+      if (dist < 12 || (dist / Math.max(now.t - from.t, 8)) * 1000 < 350)
+        return;
+      const hit = meets(from, now, theirs());
+      if (hit) {
+        doCut(hit);
+        wake();
       }
     }
 
@@ -308,12 +358,14 @@ export default function KiteFlight({
     function follow(e: PointerEvent) {
       if (still || e.pointerType !== "mouse" || dragging !== null) return;
       armed = true;
+      sweep(e);
       Object.assign(target, limit(local(e)));
       wake();
     }
     function leave(e: PointerEvent) {
       if (still || e.pointerType !== "mouse" || dragging !== null) return;
       armed = false;
+      seenAt = null;
       Object.assign(target, home);
       wake();
     }
@@ -329,6 +381,7 @@ export default function KiteFlight({
     }
     function move(e: PointerEvent) {
       if (e.pointerId !== dragging) return;
+      if (!still) sweep(e);
       const p = local(e);
       const next = limit({ x: p.x + grab.x, y: p.y + grab.y });
       if (still) return settleAt(next);
@@ -338,6 +391,7 @@ export default function KiteFlight({
     function up(e: PointerEvent) {
       if (e.pointerId !== dragging) return;
       dragging = null;
+      seenAt = null;
       wake();
     }
     function key(e: KeyboardEvent) {

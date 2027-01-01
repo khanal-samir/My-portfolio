@@ -6,7 +6,7 @@ import CopyEmail from "./copy-email";
 export default function Footer() {
   return (
     <footer>
-      <Skyline className="block h-32 w-full bg-[var(--wall)] md:h-48" />
+      <Skyline className="block h-[max(222px,15.42vw)] w-full bg-[var(--wall)]" />
       <div className="bg-[var(--street)] px-5 pb-10 pt-14 text-[#fffdf7]">
         <div className="mx-auto max-w-3xl text-center">
           <p

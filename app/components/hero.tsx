@@ -10,10 +10,13 @@ const current = experiences[0];
 export default function Hero() {
   return (
     <section className="relative isolate overflow-hidden bg-[linear-gradient(var(--sky-1),var(--sky-2))]">
-      <Cloud className="absolute -left-10 top-6 -z-10 w-56 opacity-70" />
+      <Cloud className="absolute left-[44%] top-3 -z-10 w-36 opacity-70 md:w-44" />
       <Cloud className="absolute right-[4%] top-16 -z-10 w-40 opacity-80 md:top-24" />
-      <Mountains className="absolute inset-x-0 bottom-16 -z-10 h-44 w-full md:h-60" />
-      <Skyline className="absolute inset-x-0 bottom-10 -z-10 hidden h-32 w-full md:block" />
+      <Mountains className="absolute inset-x-0 bottom-16 -z-10 h-44 w-full md:h-[max(15rem,15.3vw)]" />
+      <Skyline
+        low
+        className="absolute inset-x-0 bottom-10 -z-10 hidden h-[max(150px,10.42vw)] w-full md:block"
+      />
 
       <div className="mx-auto grid max-w-6xl px-5 md:min-h-[min(760px,calc(100svh-4rem))] md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-6">
         <div className="order-2 self-center pb-6 pt-6 md:order-1 md:pb-24 md:pt-10">
@@ -79,8 +82,11 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="relative order-1 h-[21rem] md:order-2 md:h-auto">
-          <Skyline className="absolute -inset-x-5 bottom-0 h-24 w-[calc(100%+2.5rem)] md:hidden" />
+        <div className="relative order-1 h-[18.5rem] md:order-2 md:h-auto">
+          <Skyline
+            low
+            className="absolute -inset-x-5 bottom-0 h-[150px] w-[calc(100%+2.5rem)] md:hidden"
+          />
           <div className="absolute inset-0 md:bottom-10">
             <KiteFlight>
               {/* a printed photo, propped on the parapet */}

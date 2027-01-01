@@ -112,7 +112,8 @@ body {
   align-items: center;
   gap: 0.5rem;
   border-radius: 3px;
-  padding: 0.5rem 1.1rem;
+  /* Anek sits high in its line box; push the text down to the true middle */
+  padding: calc(0.5rem + 3px) 1.1rem calc(0.5rem - 3px);
   font-weight: 700;
   background: var(--paper);
   color: #1c2056;
@@ -122,6 +123,9 @@ body {
   transition:
     transform 150ms var(--ease-out),
     box-shadow 150ms var(--ease-out);
+}
+.btn svg {
+  translate: 0 -2px;
 }
 .btn-main {
   background: #1c2056;

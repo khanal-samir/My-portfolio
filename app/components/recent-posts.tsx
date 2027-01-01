@@ -7,8 +7,8 @@ export default function RecentPosts() {
   if (posts.length === 0) return null;
 
   return (
-    <section data-thread className="bg-[var(--wall)] px-5 pb-28 pt-24">
-      <div className="mx-auto max-w-5xl">
+    <section data-thread className="bg-[var(--wall)] pb-28 pt-24">
+      <div className="mx-auto max-w-6xl px-5">
         <h2 className="font-heading text-5xl leading-tight md:text-6xl">
           Writing
         </h2>

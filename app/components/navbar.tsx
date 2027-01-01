@@ -6,7 +6,7 @@ import { navLinks } from "../lib/data";
 import ThemeToggle from "./theme-toggle";
 
 const item =
-  "py-3 font-bold underline-offset-8 decoration-[3px] decoration-[var(--link)] hover:underline";
+  "relative top-[2px] py-3 font-bold underline-offset-8 decoration-[3px] decoration-[var(--link)] hover:underline";
 
 export default function Navbar() {
   const pathname = usePathname();

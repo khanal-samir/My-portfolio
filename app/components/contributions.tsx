@@ -11,7 +11,7 @@ export default async function Contributions() {
       data-thread
       className="relative isolate bg-[linear-gradient(var(--sky-3),var(--sky-4))] pt-20 md:pt-24"
     >
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-5">
         <h2 className="font-heading text-5xl leading-tight md:text-6xl">
           My year on GitHub
         </h2>
@@ -37,7 +37,7 @@ export default async function Contributions() {
         </p>
         {year && <KiteLine weeks={year.weeks} />}
       </div>
-      <Skyline className="-mt-6 block h-32 w-full md:h-44" />
+      <Skyline className="-mt-6 block h-[max(222px,15.42vw)] w-full" />
     </section>
   );
 }

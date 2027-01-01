@@ -103,16 +103,27 @@ function Roof({
   );
 }
 
-export function Skyline({ className }: { className?: string }) {
-  const base = 240;
+export function Skyline({
+  className,
+  low = false,
+}: {
+  className?: string;
+  /** shorter houses, for behind the hero */
+  low?: boolean;
+}) {
+  // The box is as tall as the tallest roof, so nothing is cut off as long as
+  // the element is at least 1440:top in shape.
+  const top = low ? 150 : 222;
+  const base = top;
   return (
     <svg
-      viewBox="0 0 1440 240"
+      viewBox={`0 0 1440 ${top}`}
       preserveAspectRatio="xMidYMax slice"
       className={className}
       aria-hidden
     >
-      {HOUSES.map(([x, w, h, wall, roof]) => {
+      {HOUSES.map(([x, w, full, wall, roof]) => {
+        const h = low ? Math.round(full * 0.55) : full;
         const y = base - h;
         const cols = Math.floor((w - 14) / 24);
         const rows = Math.floor((h - 16) / 30);

@@ -19,11 +19,13 @@ function Windows({ n }: { n: number }) {
 /** The school building: symmetrical, long and calm, unlike the houses above */
 export default function Education() {
   return (
-    <section data-thread className="bg-[var(--wall)] px-5 pt-16">
-      <div className="mx-auto max-w-4xl text-center">
+    <section data-thread className="bg-[var(--wall)] pt-16">
+      <div className="mx-auto max-w-6xl px-5">
         <h2 className="font-heading text-5xl leading-tight md:text-7xl">
           Education
         </h2>
+      </div>
+      <div className="mx-auto max-w-4xl px-5 text-center">
         <div aria-hidden className="relative mx-auto mt-6 h-24">
           {/* flag pole and a student's kite from the roof */}
           <span className="absolute bottom-0 left-1/2 h-24 w-1 -translate-x-1/2 bg-[#6b4527]" />

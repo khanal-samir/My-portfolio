@@ -3,8 +3,8 @@ import WashingLine from "./washing-line";
 
 export default function Stack() {
   return (
-    <section data-thread className="bg-[var(--wall)] px-5 pt-24">
-      <div className="mx-auto max-w-5xl">
+    <section data-thread className="bg-[var(--wall)] pt-24">
+      <div className="mx-auto max-w-6xl px-5">
         <h2 className="font-heading text-5xl leading-tight md:text-6xl">
           What I work with
         </h2>
