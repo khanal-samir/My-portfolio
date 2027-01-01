@@ -6,7 +6,7 @@ import { email, navLinks } from "../lib/data";
 import ThemeToggle from "./theme-toggle";
 
 const item =
-  "py-2 font-semibold underline-offset-8 decoration-[3px] transition-colors duration-150 hover:text-[hsl(var(--accent))]";
+  "flex min-h-11 items-center justify-center font-semibold underline-offset-8 decoration-[3px] transition-colors duration-150 hover:text-[hsl(var(--accent))]";
 
 export default function Navbar() {
   const pathname = usePathname();

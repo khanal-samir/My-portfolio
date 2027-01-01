@@ -114,12 +114,16 @@ function Cloud({ x, y, s }: { x: number; y: number; s: number }) {
   );
 }
 
+// Positions are measured from the middle of the screen. The high ones keep
+// clear of the greeting; the low ones pass under it.
 export const Clouds = () => (
-  <Tiles id="sc-clouds" height={260}>
-    <Cloud x={60} y={90} s={1.25} />
-    <Cloud x={430} y={16} s={0.7} />
+  <Tiles id="sc-clouds" height={300}>
+    <Cloud x={230} y={70} s={1.25} />
+    <Cloud x={700} y={16} s={0.7} />
     <Cloud x={1010} y={110} s={1.05} />
-    <Cloud x={1450} y={50} s={0.85} />
+    <Cloud x={1360} y={40} s={0.85} />
+    <Cloud x={-190 + TILE} y={180} s={0.8} />
+    <Cloud x={130} y={205} s={0.6} />
   </Tiles>
 );
 
@@ -273,14 +277,16 @@ function Milestone({ x }: { x: number }) {
   );
 }
 
+// Measured from the middle of the screen. Sign posts stand within 110px of
+// every STOP_GAP, so the lettering here keeps out of that.
 export const Roadside = () => (
   <Tiles id="sc-side" height={180}>
     <Tree x={80} s={0.9} />
     <PrayerFlags x={210} />
     <Milestone x={640} />
-    <TeaShop x={820} />
-    <Tree x={1090} s={1.15} />
-    <Tree x={1210} s={0.75} />
+    <Tree x={760} s={0.75} />
+    <Tree x={920} s={1.15} />
+    <TeaShop x={1055} />
     <PrayerFlags x={1330} />
     <Tree x={1730} s={0.8} />
   </Tiles>

@@ -2,8 +2,8 @@
 import { ArrowDown } from "lucide-react";
 import { STOPS } from "../../lib/stops";
 
-// Clear of the crest, with room for a load on the roof
-export const SIGN_BOTTOM = "calc(72px + min(84vw, 560px) * 0.49)";
+// Clear of the crest and of the crates on the roof
+export const SIGN_BOTTOM = "calc(72px + min(84vw, 560px) * 0.52)";
 
 /** An overhead sign for each stop. The scene slides them along the road. */
 export function Signs({ stops }: { stops: typeof STOPS }) {
@@ -50,29 +50,56 @@ export function Signs({ stops }: { stops: typeof STOPS }) {
   );
 }
 
+// A breaker crosses the road from its near end to its far one. Each rib is the
+// cross-section at a point along that length.
+const NEAR = [8, 72, 14, 46, 50, 46, 56, 72];
+const FAR = [34, 18, 38, 4, 70, 4, 74, 18];
+const rib = (t: number) => NEAR.map((n, i) => n + (FAR[i] - n) * t);
+const band = (from: number, to: number) => {
+  const [a, b, c, d, e, f, g, h] = rib(from);
+  const [i, j, k, l, m, n, o, p] = rib(to);
+  return `M${a} ${b}C${c} ${d} ${e} ${f} ${g} ${h}L${o} ${p}C${m} ${n} ${k} ${l} ${i} ${j}Z`;
+};
+
 /** Painted speed breakers, reused as the road goes by. */
 export function SpeedBreakers() {
   return (
     <div aria-hidden className="motion-reduce:hidden">
+      <svg className="absolute size-0">
+        <linearGradient id="hump" x1="0" x2="1">
+          <stop stopOpacity="0.2" />
+          <stop offset="0.3" stopColor="#fff" stopOpacity="0.55" />
+          <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopOpacity="0.55" />
+        </linearGradient>
+      </svg>
       {[0, 1, 2, 3, 4].map((n) => (
         <svg
           key={n}
           data-bump
-          viewBox="0 0 60 124"
-          className="invisible absolute bottom-0 left-1/2 -ml-[30px] h-[124px] w-[60px] overflow-visible"
+          viewBox="0 0 84 80"
+          // Stops above the buttons
+          className="invisible absolute bottom-[54px] left-1/2 -ml-[37px] h-[80px] w-[84px] overflow-visible"
         >
-          {/* A painted ridge across the road, lit on one side */}
-          <path d="M42 4H58L34 124H18Z" fill="#000" opacity=".25" />
-          <path d="M32 4H50L26 124H8Z" fill="var(--ink)" />
+          <path d="M18 75 44 20q20-16 40 2L68 75Z" fill="#000" opacity=".28" />
+          <path d={band(0, 1)} fill="var(--paint-gold)" />
+          {[0.14, 0.43, 0.72].map((t) => (
+            <path key={t} d={band(t, t + 0.14)} fill="var(--ink)" />
+          ))}
           <path
-            d="M32 4H50L46.5 21.5H28.5ZM25 39H43L39.5 56.500H21.500ZM18 74H36L32.500 91.500H14.500ZM11 109H29L26 124H8Z"
-            fill="var(--paint-gold)"
+            d={band(0, 1)}
+            fill="url(#hump)"
+            stroke="var(--ink)"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
           />
+          {/* The near end, which is what shows it stands proud of the road */}
           <path
-            d="M32 4 8 124"
-            stroke="var(--paint-white)"
-            strokeWidth="2.500"
-            opacity=".7"
+            d="M8 72C14 46 50 46 56 72Z"
+            fill="#a8701f"
+            stroke="var(--ink)"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
           />
         </svg>
       ))}
