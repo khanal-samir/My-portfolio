@@ -1236,21 +1236,25 @@ html:not(.js)
   .bar .theme {
     padding: 0 10px;
   }
-  .home .bar {
+  .bar {
     flex-direction: column;
     height: auto;
     align-items: stretch;
+  }
+  .bar-home {
+    height: 48px;
+    flex: none;
   }
   .home .bar-fx {
     height: 48px;
     flex: none;
   }
-  .home .bar nav {
+  .bar nav {
     height: 44px;
     margin: 0;
     border-top: 1px solid var(--line);
   }
-  .home .bar nav a {
+  .bar nav a {
     flex: 1;
     justify-content: center;
     border-left: 0;
