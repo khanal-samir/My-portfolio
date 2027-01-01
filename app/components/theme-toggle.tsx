@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
-import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
+import { switchTheme } from "../lib/theme-switch";
 
 export default function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -17,53 +17,8 @@ export default function ThemeToggle() {
   const isDark = resolvedTheme === "dark";
 
   const toggleTheme = useCallback(() => {
-    const button = buttonRef.current;
-    if (!button) return;
-
-    const { top, left, width, height } = button.getBoundingClientRect();
-    const x = left + width / 2;
-    const y = top + height / 2;
-    const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
-    const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
-    const maxRadius = Math.hypot(
-      Math.max(x, viewportWidth - x),
-      Math.max(y, viewportHeight - y),
-    );
-
-    const newTheme = isDark ? "light" : "dark";
-
-    if (
-      typeof document.startViewTransition !== "function" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setTheme(newTheme);
-      return;
-    }
-
-    const transition = document.startViewTransition(() => {
-      flushSync(() => {
-        setTheme(newTheme);
-      });
-    });
-
-    const ready = transition?.ready;
-    if (ready && typeof ready.then === "function") {
-      ready.then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${maxRadius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: 400,
-            easing: "cubic-bezier(0.77, 0, 0.175, 1)",
-            pseudoElement: "::view-transition-new(root)",
-          },
-        );
-      });
-    }
+    if (buttonRef.current)
+      switchTheme(setTheme, isDark ? "light" : "dark", buttonRef.current);
   }, [isDark, setTheme]);
 
   return (
