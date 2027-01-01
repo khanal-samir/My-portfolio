@@ -1,148 +1,74 @@
 import { education } from "../lib/data";
+import Kite from "./art/kite";
 
-/** A yellow school bus, side on, with the university painted along it. */
-function SchoolBus() {
+function Windows({ n }: { n: number }) {
   return (
-    <svg
-      viewBox="0 0 520 230"
-      className="block h-auto w-full overflow-visible"
-      aria-hidden
-    >
-      <rect x="20" y="172" width="470" height="14" fill="#232842" />
-      <path
-        d="M14 176V44q0-18 18-18h364q16 0 21 14l20 58h44q19 0 19 19v59Z"
-        fill="var(--paint-gold)"
-        stroke="var(--ink)"
-        strokeWidth="4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M40 26v-8h300v8"
-        fill="var(--paint-red)"
-        stroke="var(--ink)"
-        strokeWidth="4"
-        strokeLinejoin="round"
-      />
-      {[34, 104, 174, 244].map((x) => (
-        <g key={x}>
-          <rect
-            x={x}
-            y="44"
-            width="58"
-            height="46"
-            rx="5"
-            fill="#bfe3ee"
-            stroke="var(--ink)"
-            strokeWidth="4"
-          />
-          <path
-            d={`M${x + 8} 86 ${x + 26} 48h12l-18 38Z`}
-            fill="#fff"
-            opacity=".55"
-          />
-        </g>
+    <div aria-hidden className="flex justify-around px-3">
+      {Array.from({ length: n }, (_, i) => (
+        <span
+          key={i}
+          className={`h-14 w-8 rounded-t-full border-4 border-solid border-[#fffdf7] md:w-12 dark:border-[#8d8ab8] ${
+            i % 3 ? "bg-[var(--lit)]" : "bg-[var(--glass)]"
+          }`}
+        />
       ))}
-      {/* Door, then the driver's window */}
-      <rect
-        x="316"
-        y="44"
-        width="40"
-        height="126"
-        rx="4"
-        fill="#bfe3ee"
-        stroke="var(--ink)"
-        strokeWidth="4"
-      />
-      <path d="M336 44v126" stroke="var(--ink)" strokeWidth="3" />
-      <path
-        d="M368 44h30l18 54h-48Z"
-        fill="#bfe3ee"
-        stroke="var(--ink)"
-        strokeWidth="4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M14 104h292M14 152h292"
-        stroke="var(--paint-red)"
-        strokeWidth="5"
-      />
-      <text
-        x="160"
-        y="137"
-        textAnchor="middle"
-        fontFamily="var(--font-heading)"
-        fontSize="28"
-        fill="var(--ink)"
-      >
-        {education.school}
-      </text>
-      <circle
-        cx="488"
-        cy="136"
-        r="9"
-        fill="#fff3c4"
-        stroke="var(--ink)"
-        strokeWidth="3.5"
-      />
-      <rect
-        x="472"
-        y="166"
-        width="38"
-        height="13"
-        rx="4"
-        fill="var(--paint-white)"
-        stroke="var(--ink)"
-        strokeWidth="3.5"
-      />
-      <path
-        d="M62 178a38 32 0 0 1 76 0Zm328 0a38 32 0 0 1 76 0Z"
-        fill="#232842"
-      />
-      {[100, 428].map((cx) => (
-        <g key={cx}>
-          <circle
-            cx={cx}
-            cy="194"
-            r="28"
-            fill="#232842"
-            stroke="#525b8c"
-            strokeWidth="2"
-          />
-          <circle
-            cx={cx}
-            cy="194"
-            r="14"
-            fill="var(--paint-white)"
-            stroke="var(--ink)"
-            strokeWidth="3"
-          />
-          <circle cx={cx} cy="194" r="4" fill="var(--paint-red)" />
-        </g>
-      ))}
-    </svg>
+    </div>
   );
 }
 
+/** The school building: symmetrical, long and calm, unlike the houses above */
 export default function Education() {
   return (
-    <section className="mx-auto w-full max-w-5xl px-4">
-      <h2 className="font-heading text-4xl leading-tight md:text-5xl">
-        Still on the school bus
-      </h2>
-      <div className="mt-8 grid items-center gap-8 md:grid-cols-[minmax(0,460px)_1fr] md:gap-14">
-        <div>
-          <SchoolBus />
-          <div aria-hidden className="h-2.5 rounded bg-[var(--road)]" />
+    <section data-thread className="bg-[var(--wall)] px-5 pt-16">
+      <div className="mx-auto max-w-4xl text-center">
+        <h2 className="font-heading text-5xl leading-tight md:text-7xl">
+          Education
+        </h2>
+        <div aria-hidden className="relative mx-auto mt-6 h-24">
+          {/* flag pole and a student's kite from the roof */}
+          <span className="absolute bottom-0 left-1/2 h-24 w-1 -translate-x-1/2 bg-[#6b4527]" />
+          <span className="absolute left-1/2 top-1 h-9 w-14 bg-[var(--rani)] [clip-path:polygon(0_0,100%_50%,0_100%)]" />
+          <span className="cut absolute right-[14%] top-0 w-14 rotate-12">
+            <Kite pattern="rival" className="block w-full" />
+          </span>
         </div>
-        <div>
-          <h3 className="font-heading text-2xl leading-tight">
-            {education.school}
-          </h3>
-          <p className="mt-1 text-[hsl(var(--muted-foreground))]">
-            {education.degree}. {education.duration}.
-          </p>
-          <p className="mt-3 max-w-[60ch] leading-7">{education.description}</p>
+        {/* pediment */}
+        <div
+          aria-hidden
+          className="mx-auto h-14 w-2/3 bg-[var(--brick)] [clip-path:polygon(50%_0,100%_100%,0_100%)]"
+        />
+        <div className="h-5 bg-[var(--brick-deep)]" />
+        <div className="bg-[#f3d9a4] px-3 pb-0 pt-8 text-[#1c2056] dark:bg-[#4a4474] dark:text-[#f4f1ff]">
+          <Windows n={7} />
+          <div className="sheet mx-auto my-8 max-w-2xl px-5 py-7 text-[var(--ink)] md:px-10">
+            <h3 className="font-heading text-4xl leading-tight md:text-5xl">
+              {education.school}
+            </h3>
+            <p className="mt-3 text-balance text-xl font-bold leading-snug">
+              {education.degree}
+            </p>
+            <p className="mt-1 text-[var(--link)]">{education.duration}</p>
+            <p className="mt-4 text-left leading-7 md:text-center">
+              {education.description}
+            </p>
+          </div>
+          <div aria-hidden className="flex items-end justify-around px-3">
+            {[0, 1, 2, 3, 4].map((i) =>
+              i === 2 ? (
+                <span
+                  key={i}
+                  className="h-24 w-16 rounded-t-full bg-[var(--brick-deep)] md:w-24"
+                />
+              ) : (
+                <span
+                  key={i}
+                  className="mb-5 h-14 w-9 rounded-t-full border-4 border-solid border-[#fffdf7] bg-[var(--glass)] md:w-12 dark:border-[#8d8ab8]"
+                />
+              ),
+            )}
+          </div>
         </div>
+        <div aria-hidden className="h-4 bg-[var(--brick)]" />
       </div>
     </section>
   );

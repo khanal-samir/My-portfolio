@@ -9,14 +9,9 @@ export default function BackLink({
   label: string;
 }) {
   return (
-    <div className="px-4 pt-5">
-      <Link
-        href={href}
-        className="inline-flex items-center gap-1.5 text-base text-[hsl(var(--muted-foreground))] transition-colors duration-150 hover:text-[hsl(var(--accent))]"
-      >
-        <ArrowLeft className="size-3.5" />
-        {label}
-      </Link>
-    </div>
+    <Link href={href} className="btn">
+      <ArrowLeft className="size-4" aria-hidden />
+      {label}
+    </Link>
   );
 }

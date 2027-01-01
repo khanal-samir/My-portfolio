@@ -1,18 +1,7 @@
 import { ImageResponse } from "next/og";
 
-// "SK" in Yatra One (the sign-painter heading font) on truck red, for favicons
-async function loadSignFont() {
-  const css = await (
-    await fetch("https://fonts.googleapis.com/css2?family=Yatra+One&text=SK")
-  ).text();
-  const url = css.match(
-    /src: url\((.+?)\) format\('(opentype|truetype)'\)/,
-  )?.[1];
-  if (!url) throw new Error("Yatra One font file not found");
-  return (await fetch(url)).arrayBuffer();
-}
-
-export async function renderMark(px: number, radius: number) {
+// A small diamond kite, for favicons
+export function renderMark(px: number, radius: number) {
   return new ImageResponse(
     (
       <div
@@ -22,20 +11,17 @@ export async function renderMark(px: number, radius: number) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#d6303c",
-          color: "#ffc145",
+          background: "#6ab5ec",
           borderRadius: radius,
-          fontFamily: "Yatra One",
-          fontSize: px * 0.62,
         }}
       >
-        SK
+        <svg width={px * 0.86} height={px * 0.86} viewBox="0 0 100 100">
+          <path d="M50 2 96 48 50 98 4 48Z" fill="#d42f3f" />
+          <path d="M50 2 96 48H4Z" fill="#f7a81b" />
+          <path d="M50 26 72 48 50 72 28 48Z" fill="#fffdf7" />
+        </svg>
       </div>
     ),
-    {
-      width: px,
-      height: px,
-      fonts: [{ name: "Yatra One", data: await loadSignFont(), weight: 400 }],
-    },
+    { width: px, height: px },
   );
 }

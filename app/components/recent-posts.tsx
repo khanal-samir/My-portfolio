@@ -1,37 +1,51 @@
 import Link from "next/link";
 import { getAllBlogs } from "../lib/mdx";
-import ViewAll from "./ui/view-all";
+import { formatDate } from "../lib/format";
 
 export default function RecentPosts() {
-  const all = getAllBlogs();
-  const posts = all.slice(0, 3);
+  const posts = getAllBlogs().slice(0, 3);
   if (posts.length === 0) return null;
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4">
-      <h2 className="font-heading text-4xl leading-tight md:text-5xl">
-        Notes from the road
-      </h2>
-      <div className="mt-6">
-        {posts.map((post) => (
-          <Link
-            key={post.slug}
-            href={`/blog/${post.slug}`}
-            className="group block border-t-2 border-solid border-[hsl(var(--border))] py-5"
-          >
-            <h3 className="font-heading text-2xl leading-tight transition-colors duration-150 group-hover:text-[hsl(var(--accent))]">
-              {post.title}
-            </h3>
-            <p className="mt-2 max-w-[65ch] leading-7 text-[hsl(var(--muted-foreground))]">
-              {post.description}
-            </p>
-            <p className="mt-2 text-[hsl(var(--muted-foreground))]">
-              {post.readTime}
-            </p>
+    <section data-thread className="bg-[var(--wall)] px-5 pb-28 pt-24">
+      <div className="mx-auto max-w-5xl">
+        <h2 className="font-heading text-5xl leading-tight md:text-6xl">
+          Writing
+        </h2>
+        <p className="mt-2 text-lg">Pasted up on the wall downstairs.</p>
+        <ul className="mt-8 flex flex-col gap-8">
+          {posts.map((post, i) => (
+            <li
+              key={post.slug}
+              className={`relative max-w-2xl ${i % 2 ? "self-end" : ""}`}
+            >
+              <span
+                aria-hidden
+                className="absolute -top-3 left-8 z-[1] h-7 w-20 -rotate-6 bg-[var(--marigold)] opacity-90"
+              />
+              <Link
+                href={`/blog/${post.slug}`}
+                className="group sheet block -rotate-1 p-7 md:p-9"
+              >
+                <h3 className="font-heading text-3xl leading-tight group-hover:text-[var(--link)] md:text-4xl">
+                  {post.title}
+                </h3>
+                <p className="mt-3 leading-7 text-[var(--ink-soft)]">
+                  {post.description}
+                </p>
+                <p className="mt-3 text-[15px] font-semibold">
+                  {formatDate(post.date)}, {post.readTime}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-10">
+          <Link href="/blog" className="btn">
+            All posts
           </Link>
-        ))}
+        </div>
       </div>
-      {all.length > posts.length && <ViewAll href="/blog" label="All posts" />}
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { getAllBlogs } from "../lib/mdx";
-import SectionHeading from "../components/ui/section-heading";
+import { formatDate } from "../lib/format";
+import SkyPage from "../components/ui/sky-page";
 import Tag from "../components/ui/tag";
 import type { Metadata } from "next";
 
@@ -11,58 +11,44 @@ export const metadata: Metadata = {
     "Notes on full-stack engineering, LLM apps, and things I learn while building.",
 };
 
-function formatDate(date: string) {
-  return new Date(date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 export default function BlogPage() {
   const posts = getAllBlogs();
 
   return (
-    <div className="mx-auto max-w-3xl pb-16 pt-6">
-      <SectionHeading as="h1" title="Blog" />
-      <p className="line-b px-4 pb-5 text-[17px] leading-8 text-[hsl(var(--muted-foreground))]">
+    <SkyPage>
+      <h1 className="font-heading text-5xl leading-tight md:text-7xl">Blog</h1>
+      <p className="mt-2 text-lg leading-8">
         Notes on full-stack engineering, LLM apps, and things I learn while
         building.
       </p>
 
-      <div className="py-2">
-        {posts.length === 0 && (
-          <p className="px-4 py-8 text-sm text-[hsl(var(--muted-foreground))]">
-            No posts yet. Check back soon!
-          </p>
-        )}
+      {posts.length === 0 && <p className="mt-8">No posts yet.</p>}
 
+      <ul className="mt-8 flex flex-col gap-6">
         {posts.map((post) => (
-          <Link
-            key={post.slug}
-            href={`/blog/${post.slug}`}
-            className="group block px-4 py-4 transition-colors duration-150 hover:bg-[hsl(var(--muted))]/40"
-          >
-            <p className="text-sm text-[hsl(var(--muted-foreground))]">
-              {formatDate(post.date)}, {post.readTime}
-            </p>
-            <div className="mt-1 flex items-start justify-between gap-3">
-              <h2 className="font-heading text-2xl leading-tight text-[hsl(var(--foreground))] transition-colors duration-150 group-hover:text-[hsl(var(--accent))]">
+          <li key={post.slug}>
+            <Link
+              href={`/blog/${post.slug}`}
+              className="sheet group block p-6 md:p-8"
+            >
+              <p className="text-[15px] font-semibold text-[var(--link)]">
+                {formatDate(post.date)}, {post.readTime}
+              </p>
+              <h2 className="mt-1 font-heading text-3xl leading-tight group-hover:underline">
                 {post.title}
               </h2>
-              <ArrowUpRight className="mt-1 size-4 shrink-0 text-[hsl(var(--muted-foreground))] transition-all duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[hsl(var(--accent))]" />
-            </div>
-            <p className="mt-1 text-[17px] leading-8 text-[hsl(var(--muted-foreground))]">
-              {post.description}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {post.tags.map((tag) => (
-                <Tag key={tag}>{tag}</Tag>
-              ))}
-            </div>
-          </Link>
+              <p className="mt-2 leading-7 text-[var(--ink-soft)]">
+                {post.description}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {post.tags.map((tag) => (
+                  <Tag key={tag}>{tag}</Tag>
+                ))}
+              </div>
+            </Link>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </SkyPage>
   );
 }

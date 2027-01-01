@@ -26,7 +26,7 @@ export default function CopyEmail() {
     <button
       type="button"
       onClick={copy}
-      className="sign sign-plain px-4 py-2 font-semibold"
+      className="btn"
       aria-label={copied ? "Address copied" : "Copy address"}
     >
       <span className="grid" aria-hidden>

@@ -5,38 +5,33 @@ type Item = { href: string; title: string } | null;
 
 export default function PrevNext({ prev, next }: { prev: Item; next: Item }) {
   if (!prev && !next) return null;
-  const cell =
-    "group flex flex-col gap-1 px-4 py-4 transition-colors duration-150 hover:bg-[hsl(var(--muted))]/40";
-  const label =
-    "inline-flex items-center gap-1 text-base text-[hsl(var(--muted-foreground))] transition-colors group-hover:text-[hsl(var(--accent))]";
   return (
-    <nav className="grid grid-cols-2 border-t border-solid border-[hsl(var(--border))]">
-      {prev ? (
-        <Link
-          href={prev.href}
-          className={`${cell} border-r border-solid border-[hsl(var(--border))]`}
-        >
-          <span className={label}>
-            <ArrowLeft className="size-3.5" /> Previous
+    <nav
+      aria-label="More"
+      className="mt-6 grid gap-4 sm:grid-cols-2 [&>a]:flex [&>a]:flex-col [&>a]:gap-1 [&>a]:p-5"
+    >
+      {prev && (
+        <Link href={prev.href} className="sheet group">
+          <span className="inline-flex items-center gap-1 text-[var(--link)]">
+            <ArrowLeft className="size-4" aria-hidden /> Previous
           </span>
-          <span className="font-medium text-[hsl(var(--foreground))]">
+          <span className="font-heading text-xl group-hover:underline">
             {prev.title}
           </span>
         </Link>
-      ) : (
-        <span className="border-r border-solid border-[hsl(var(--border))]" />
       )}
-      {next ? (
-        <Link href={next.href} className={`${cell} items-end text-right`}>
-          <span className={label}>
-            Next <ArrowRight className="size-3.5" />
+      {next && (
+        <Link
+          href={next.href}
+          className="sheet group items-end text-right sm:col-start-2"
+        >
+          <span className="inline-flex items-center gap-1 text-[var(--link)]">
+            Next <ArrowRight className="size-4" aria-hidden />
           </span>
-          <span className="font-medium text-[hsl(var(--foreground))]">
+          <span className="font-heading text-xl group-hover:underline">
             {next.title}
           </span>
         </Link>
-      ) : (
-        <span />
       )}
     </nav>
   );

@@ -71,10 +71,8 @@ export default function ThemeToggle() {
       type="button"
       ref={buttonRef}
       onClick={toggleTheme}
-      aria-label={
-        mounted && isDark ? "Switch to daytime" : "Switch to night driving"
-      }
-      className="-mr-2 flex size-10 items-center justify-center rounded-full transition-[transform,color] duration-150 ease-out hover:text-[hsl(var(--accent))] active:scale-95"
+      aria-label={mounted && isDark ? "Switch to daytime" : "Switch to night"}
+      className="-mr-2 flex size-11 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95"
     >
       {mounted && isDark ? (
         <Sun className="size-5" aria-hidden />
