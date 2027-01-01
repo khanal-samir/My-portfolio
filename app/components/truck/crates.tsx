@@ -83,3 +83,25 @@ export function Fallen({ onPick }: { onPick: (i: number) => void }) {
     </button>
   ));
 }
+
+/** A project's tech, packed in the back of its card: the same crates, named. */
+export function TechCrates({ name, tech }: { name: string; tech: string[] }) {
+  return (
+    <ul aria-label={`Tech used in ${name}`} className="grid grid-cols-3 gap-1">
+      {tech.map((t) => {
+        const Icon = techStack.find((s) => s.name === t)?.icon;
+        return (
+          <li
+            key={t}
+            className="flex min-h-8 rounded border-2 border-solid border-[var(--ink)] bg-[#c58a56] p-[3px] text-[var(--ink)]"
+          >
+            <span className="flex flex-1 items-center justify-center gap-1 rounded-[3px] bg-[var(--paint-white)] px-0.5 text-center text-xs font-semibold leading-[1.1]">
+              {Icon && <Icon className="size-3 shrink-0" aria-hidden />}
+              {t}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
