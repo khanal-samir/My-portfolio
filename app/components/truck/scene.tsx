@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Megaphone, PackagePlus, Truck as TruckIcon } from "lucide-react";
 import { honk } from "../../lib/horn";
 import { STOPS } from "../../lib/stops";
@@ -30,14 +31,20 @@ import {
   Stars,
   TILE,
 } from "./scenery";
+import type { KiteHandle } from "./kite";
 import { repaint } from "./paint";
-import { Lamp, LightsButton, PaintButton, tool } from "./tools";
+import { KiteButton, Lamp, LightsButton, PaintButton, tool } from "./tools";
 import Truck from "./truck";
 
 const GREETING = "min(62vw, 19rem, 44svh)";
 // A soft hole in the cloud layer, just larger than the word (605 by 273)
 const hole = `radial-gradient(calc(${GREETING} * 0.9) calc(${GREETING} * 0.451) at 50% calc(3% + ${GREETING} * 0.2255), transparent 75%, #000 100%)`;
 const CLOUD_GAP = { maskImage: hole, WebkitMaskImage: hole };
+
+// Fetched the first time it is flown
+const Kite = dynamic(() => import("./kite"), { ssr: false });
+
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // A press shorter than this is a click, not a hold
 const TAP_MS = 250;
@@ -82,7 +89,13 @@ export default function Scene() {
     wake: () => void;
     jolt: () => void;
     load: (i?: number) => void;
+    kite: (k: KiteHandle | null) => void;
+    redraw: () => void;
   }>();
+  const kite = useRef<KiteHandle | null>(null);
+  // Asked for, and still in the sky while being reeled in
+  const [flying, setFlying] = useState(false);
+  const [kiteOut, setKiteOut] = useState(false);
   // Something is lying on the road
   const [missing, setMissing] = useState(false);
   const pointer = useRef<{
@@ -132,6 +145,38 @@ export default function Scene() {
     let wide = true;
     let cargo = createCargo(LOADS.wide);
     let noteTimer: ReturnType<typeof setTimeout>;
+
+    /** Where the kite's string is tied, in the scene's own pixels. */
+    function roof() {
+      const s = drive.view();
+      return {
+        x: truck.offsetLeft + truck.offsetWidth * 0.03 - s.back,
+        y:
+          truck.offsetTop +
+          truck.offsetHeight * 0.135 +
+          ((s.rear + s.front) / 2) * unit,
+      };
+    }
+
+    // The kite stays clear of the sign for the current stop
+    function placeKite() {
+      const sign = still.matches
+        ? scene.querySelector<HTMLElement>("nav")!
+        : signs[0]?.querySelector<HTMLElement>("a");
+      if (!kite.current || !sign) return;
+      const top = sign.getBoundingClientRect().top;
+      kite.current.place({
+        width: scene.clientWidth,
+        floor: top - scene.getBoundingClientRect().top - 48,
+      });
+    }
+
+    function redraw() {
+      if (!still.matches) return wake();
+      const anchor = roof();
+      kite.current?.settle(anchor);
+      kite.current?.paint(anchor);
+    }
 
     const say = (text: string) => {
       liveRef.current!.textContent = text;
@@ -260,6 +305,8 @@ export default function Scene() {
       if (herd.dataset.state !== "gone")
         place(herd, herdAt + GOATS_AT - s.r, 10);
 
+      kite.current?.paint(roof());
+
       if (s.resting && current >= 0 && current !== announced) {
         const a = signs[current].querySelector("a")!;
         say(`At the ${a.firstElementChild!.textContent} stop.`);
@@ -273,10 +320,12 @@ export default function Scene() {
       while (owed >= STEP) {
         drive.step();
         cargo.step(STEP, drive.view().a);
+        kite.current?.step(STEP, drive.view().v, roof());
         owed -= STEP;
       }
       paint();
-      frame = drive.busy() || cargo.busy() ? requestAnimationFrame(tick) : 0;
+      const busy = drive.busy() || cargo.busy() || kite.current?.busy();
+      frame = busy ? requestAnimationFrame(tick) : 0;
     }
 
     function wake() {
@@ -315,7 +364,9 @@ export default function Scene() {
         (el.firstElementChild as HTMLElement).style.height =
           `${size * CRATE_RATIO}px`;
       }
-      if (!still.matches) paint();
+      placeKite();
+      if (still.matches) return redraw();
+      paint();
     }
 
     const onScroll = () => {
@@ -345,6 +396,8 @@ export default function Scene() {
       for (const el of [body, ...wheels, ...tassels, ...riding])
         el.style.transform = el.style.visibility = "";
       for (const el of fallen) el.style.visibility = "";
+      placeKite();
+      redraw();
     }
 
     const sizes = new ResizeObserver(measure);
@@ -379,6 +432,12 @@ export default function Scene() {
       drive,
       wake,
       jolt: () => cargo.jolt(0.4, 2),
+      redraw,
+      kite(k) {
+        kite.current = k;
+        placeKite();
+        redraw();
+      },
       load(i) {
         cargo.crates.forEach((c, n) => {
           if (i !== undefined && i !== n) return;
@@ -408,7 +467,7 @@ export default function Scene() {
 
   /** Runs something on the driving model, unless motion is turned down. */
   function act(run: (d: Drive) => void) {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduced()) return;
     if (!api.current) return;
     run(api.current.drive);
     api.current.wake();
@@ -507,6 +566,20 @@ export default function Scene() {
     liveRef.current!.textContent = `Truck painted ${repaint(body)}.`;
   }
 
+  function flyKite() {
+    const up = !flying;
+    setFlying(up);
+    liveRef.current!.textContent = up ? "Kite up." : "Kite reeled in.";
+    if (up) {
+      setKiteOut(true);
+      kite.current?.fly();
+    } else {
+      // Not loaded yet, there is nothing to wind in
+      if (!kite.current) setKiteOut(false);
+      kite.current?.reel(() => setKiteOut(false));
+    }
+  }
+
   function loadUp() {
     api.current?.load();
     // This button is about to go; do not drop the keyboard on the floor
@@ -560,6 +633,14 @@ export default function Scene() {
       <Layer depth={1} className="bottom-[66px] left-0">
         <RoadDashes />
       </Layer>
+      {/* Drawn before the signs and everything after, so it covers none of them */}
+      {kiteOut && (
+        <Kite
+          still={reduced}
+          onReady={(k) => api.current?.kite(k)}
+          onMove={() => api.current?.redraw()}
+        />
+      )}
       <SpeedBreakers />
       <Signs stops={stops} />
 
@@ -582,6 +663,7 @@ export default function Scene() {
       </nav>
 
       <PaintButton onPaint={paintTruck} />
+      <KiteButton flying={flying} onClick={flyKite} />
       <LightsButton />
       {missing && (
         <button

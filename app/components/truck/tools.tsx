@@ -29,6 +29,36 @@ export function PaintButton({ onPaint }: { onPaint: () => void }) {
   );
 }
 
+export function KiteButton({
+  flying,
+  onClick,
+}: {
+  flying: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      data-nodrag
+      onClick={onClick}
+      className={`${tool} left-2 top-[4.5rem] sm:left-4`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="size-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M13 2 21 9l-8 9-6-9Zm0 0v16M7 9h14M13 18q-1 4-5 3t-5 1" />
+      </svg>
+      {flying ? "Reel in" : "Fly kite"}
+    </button>
+  );
+}
+
 function useLights() {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
