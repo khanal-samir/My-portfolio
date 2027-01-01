@@ -1,41 +1,52 @@
 import { getAllProjects } from "../lib/mdx";
-import ProjectCard from "../components/project-card";
-import SectionHeading from "../components/ui/section-heading";
+import Image from "next/image";
+import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Projects | Samir Khanal",
   description:
-    "Projects, prototypes, and ideas — everything I've built, tested, and shipped.",
+    "Projects, prototypes, and ideas: everything I've built, tested, and shipped.",
 };
 
 export default function ProjectsPage() {
   const projects = getAllProjects();
 
   return (
-    <div className="mx-auto max-w-5xl pb-16 pt-6">
-      <SectionHeading as="h1" title="Projects" />
-      <p className="line-b px-4 pb-5 text-lg leading-8 text-[hsl(var(--muted-foreground))]">
-        Projects, prototypes, and ideas — everything I&apos;ve built, tested,
-        and shipped.
+    <>
+      <h1 className="headline">Projects</h1>
+      <p className="lede">
+        Projects, prototypes, and ideas: everything I&apos;ve built, tested, and
+        shipped.
       </p>
-
       {projects.length === 0 ? (
-        <p className="px-4 py-8 text-sm text-[hsl(var(--muted-foreground))]">
-          No projects yet. Check back soon!
-        </p>
+        <p>No projects yet.</p>
       ) : (
-        <div className="grid gap-x-8 gap-y-14 px-4 pt-10 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, i) => (
-            <ProjectCard
-              key={project.slug}
-              project={project}
-              index={i}
-              as="h2"
-            />
+        <ul className="programmes">
+          {projects.map((project) => (
+            <li key={project.slug}>
+              <h2>
+                <Link href={`/projects/${project.slug}`}>{project.title}</Link>
+              </h2>
+              <p>{project.description}</p>
+              <ul className="chips" aria-label="Technologies">
+                {[project.status, ...project.tech].filter(Boolean).map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+              {project.image && (
+                <Image
+                  src={project.image}
+                  alt=""
+                  width={1200}
+                  height={630}
+                  className="shot"
+                />
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </>
   );
 }

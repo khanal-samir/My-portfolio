@@ -20,21 +20,20 @@ export default function CopyEmail() {
     timer.current = setTimeout(() => setCopied(false), 1800);
   }
 
-  const face =
-    "col-start-1 row-start-1 flex items-center gap-2 transition-[opacity,filter] duration-200";
+  const face = "col-start-1 row-start-1 flex items-center gap-2 swap-face";
   return (
     <button
       type="button"
       onClick={copy}
-      className="sign sign-plain px-4 py-2 font-semibold"
+      className="key"
       aria-label={copied ? "Address copied" : "Copy address"}
     >
       <span className="grid" aria-hidden>
-        <span className={`${face} ${copied ? "opacity-0 blur-[2px]" : ""}`}>
-          <Copy className="size-5" /> Copy address
+        <span className={face} data-hidden={copied}>
+          <Copy /> Copy address
         </span>
-        <span className={`${face} ${copied ? "" : "opacity-0 blur-[2px]"}`}>
-          <Check className="size-5" /> Copied
+        <span className={face} data-hidden={!copied}>
+          <Check /> Copied
         </span>
       </span>
     </button>

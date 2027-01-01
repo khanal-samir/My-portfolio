@@ -1,21 +1,27 @@
-import Education from "./components/education";
-import Experience from "./components/experience";
-import Hero from "./components/hero";
-import RecentPosts from "./components/recent-posts";
-import RecentProjects from "./components/recent-projects";
-import Stack from "./components/stack";
-import YearClimb from "./components/year-climb";
+import Radio from "./components/radio/radio";
+import Blog from "./components/stations/blog";
+import Contact from "./components/stations/contact";
+import Education from "./components/stations/education";
+import Home from "./components/stations/home";
+import Projects from "./components/stations/projects";
+import Stack from "./components/stations/stack";
+import Work from "./components/stations/work";
 
-export default function Home() {
+export default function Page() {
   return (
-    <div className="flex flex-col gap-24 md:gap-32">
-      <Hero />
-      <RecentProjects />
-      <Experience />
-      <Education />
-      <YearClimb />
-      <Stack />
-      <RecentPosts />
-    </div>
+    <main>
+      {/* Same order as the station list in radio/stations.ts */}
+      <Radio
+        panels={[
+          <Home key="home" />,
+          <Work key="work" />,
+          <Projects key="projects" />,
+          <Education key="education" />,
+          <Stack key="stack" />,
+          <Blog key="blog" />,
+          <Contact key="contact" />,
+        ]}
+      />
+    </main>
   );
 }
