@@ -1,29 +1,23 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Mukta, Yatra_One } from "next/font/google";
+import { Barlow_Semi_Condensed, Shrikhand } from "next/font/google";
+import { LayoutGroup } from "motion/react";
 import "./globals.css";
 import Navbar from "@/app/components/navbar";
 import Footer from "@/app/components/footer";
+import LampLight from "@/app/components/lamp-light";
 import ThemeProvider from "@/app/providers";
 
-// Yatra One is drawn from hand-painted Indian railway signs, and covers
-// Devanagari and Latin in the same hand.
-const yatra = Yatra_One({
-  subsets: ["latin", "devanagari"],
+const display = Shrikhand({
+  subsets: ["latin"],
   weight: "400",
-  variable: "--font-heading",
+  variable: "--font-display",
   display: "swap",
 });
 
-const mukta = Mukta({
-  subsets: ["latin", "devanagari"],
+const body = Barlow_Semi_Condensed({
+  subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-body",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
   display: "swap",
 });
 
@@ -41,7 +35,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${yatra.variable} ${mukta.variable} ${jetbrainsMono.variable} font-body relative min-h-screen overflow-x-clip text-[17px] antialiased`}
+        className={`${display.variable} ${body.variable} table-top relative min-h-screen overflow-x-clip font-body text-[17px] antialiased`}
       >
         <ThemeProvider
           attribute="class"
@@ -49,9 +43,18 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          {/* Without scripts every tray is simply open */}
+          <noscript>
+            <style>{`.tray-slot{height:auto!important}.tray-clip,.tray{position:static!important;transform:none!important}`}</style>
+          </noscript>
+          <LampLight />
           <Navbar />
-          <main>{children}</main>
-          <Footer />
+          <LayoutGroup>
+            <main className="relative z-10 overflow-x-clip">{children}</main>
+            <div className="relative z-10">
+              <Footer />
+            </div>
+          </LayoutGroup>
         </ThemeProvider>
       </body>
     </html>

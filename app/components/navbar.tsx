@@ -6,23 +6,23 @@ import { navLinks } from "../lib/data";
 import ThemeToggle from "./theme-toggle";
 
 const item =
-  "py-2 font-semibold underline-offset-8 decoration-[3px] transition-colors duration-150 hover:text-[hsl(var(--accent))]";
+  "py-2 font-semibold decoration-[3px] underline-offset-8 hoverable:hover:underline hoverable:hover:decoration-[var(--sun)]";
 
 export default function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 border-b-[3px] border-solid border-[var(--ink)] bg-[hsl(var(--background))]">
-      <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+    <header className="relative z-20 text-[var(--on-table)]">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
         <Link
           href="/"
-          className="font-heading text-xl"
+          className="font-display whitespace-nowrap text-2xl"
           aria-label="Samir Khanal, home"
         >
           <span className="hidden sm:inline">Samir Khanal</span>
           <span className="sm:hidden">SK</span>
         </Link>
-        <div className="flex items-center gap-4 sm:gap-6">
+        <div className="flex items-center gap-3.5 text-[1.05rem] sm:gap-6">
           {navLinks
             .filter(({ href }) => href !== "/")
             .map(({ href, label }) => {
@@ -32,7 +32,7 @@ export default function Navbar() {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`${item} ${active ? "underline decoration-[hsl(var(--accent))]" : ""}`}
+                  className={`${item} ${active ? "underline decoration-[var(--sun)]" : ""}`}
                 >
                   {label}
                 </Link>

@@ -1,86 +1,44 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Moon, Sun } from "lucide-react";
-import { flushSync } from "react-dom";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 
-export default function ThemeToggle() {
+export function useDark() {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => setMounted(true), []);
+  const dark = mounted && resolvedTheme === "dark";
+  return {
+    dark,
+    mounted,
+    setDark: (on: boolean) => setTheme(on ? "dark" : "light"),
+  };
+}
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const isDark = resolvedTheme === "dark";
-
-  const toggleTheme = useCallback(() => {
-    const button = buttonRef.current;
-    if (!button) return;
-
-    const { top, left, width, height } = button.getBoundingClientRect();
-    const x = left + width / 2;
-    const y = top + height / 2;
-    const viewportWidth = window.visualViewport?.width ?? window.innerWidth;
-    const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
-    const maxRadius = Math.hypot(
-      Math.max(x, viewportWidth - x),
-      Math.max(y, viewportHeight - y),
-    );
-
-    const newTheme = isDark ? "light" : "dark";
-
-    if (
-      typeof document.startViewTransition !== "function" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setTheme(newTheme);
-      return;
-    }
-
-    const transition = document.startViewTransition(() => {
-      flushSync(() => {
-        setTheme(newTheme);
-      });
-    });
-
-    const ready = transition?.ready;
-    if (ready && typeof ready.then === "function") {
-      ready.then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${maxRadius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: 400,
-            easing: "cubic-bezier(0.77, 0, 0.175, 1)",
-            pseudoElement: "::view-transition-new(root)",
-          },
-        );
-      });
-    }
-  }, [isDark, setTheme]);
-
+export default function ThemeToggle() {
+  const { dark, setDark } = useDark();
   return (
     <button
       type="button"
-      ref={buttonRef}
-      onClick={toggleTheme}
-      aria-label={
-        mounted && isDark ? "Switch to daytime" : "Switch to night driving"
-      }
-      className="-mr-2 flex size-10 items-center justify-center rounded-full transition-[transform,color] duration-150 ease-out hover:text-[hsl(var(--accent))] active:scale-95"
+      onClick={() => setDark(!dark)}
+      aria-pressed={dark}
+      className="press flex min-h-10 items-center gap-1.5 rounded-sm border-2 border-solid border-current px-2.5 font-semibold"
     >
-      {mounted && isDark ? (
-        <Sun className="size-5" aria-hidden />
-      ) : (
-        <Moon className="size-5" aria-hidden />
-      )}
+      <svg viewBox="0 0 12 18" className="h-4 w-3" aria-hidden>
+        <path
+          d="M6 1c5 6 6 12 0 16C0 13 1 7 6 1Z"
+          fill={dark ? "var(--sun)" : "none"}
+          stroke="currentColor"
+          strokeWidth="1.8"
+        />
+      </svg>
+      <span className="sr-only">Dark mode</span>
+      <span aria-hidden className="hidden whitespace-nowrap sm:inline">
+        {dark ? "Lights on" : "Lights out"}
+      </span>
+      <span aria-hidden className="sm:hidden">
+        {dark ? "On" : "Off"}
+      </span>
     </button>
   );
 }
