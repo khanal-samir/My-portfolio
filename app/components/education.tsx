@@ -127,7 +127,7 @@ export default function Education() {
   return (
     <section
       id="education"
-      className="mx-auto w-full max-w-5xl scroll-mt-20 px-4"
+      className="mx-auto w-full max-w-5xl scroll-mt-32 px-4"
     >
       <h2 className="font-heading text-4xl leading-tight md:text-5xl">
         Still on the school bus

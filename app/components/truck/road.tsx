@@ -1,5 +1,6 @@
 // What stands on the road itself: stop signs, speed breakers and goats.
 import { ArrowDown } from "lucide-react";
+import { goTo } from "../../lib/go-to";
 import { STOPS } from "../../lib/stops";
 
 // Clear of the crest and of the crates on the roof
@@ -30,6 +31,7 @@ export function Signs({ stops }: { stops: typeof STOPS }) {
             ))}
             <a
               href={`#${id}`}
+              onClick={(e) => goTo(e, id)}
               draggable={false}
               data-nodrag
               data-active={i === 0}

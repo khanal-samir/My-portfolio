@@ -4,7 +4,7 @@ import Shoe from "./shoe";
 
 export default function Footer() {
   return (
-    <footer id="contact" className="mt-24 scroll-mt-20 overflow-hidden">
+    <footer id="contact" className="mt-24 scroll-mt-32 overflow-hidden">
       <div className="mx-auto max-w-5xl px-3 sm:px-4">
         {/* The last thing you see of a truck is its tailgate */}
         <div className="rounded-t-2xl border-4 border-solid border-[var(--ink)] bg-[var(--paint-red)] p-3 sm:p-4">

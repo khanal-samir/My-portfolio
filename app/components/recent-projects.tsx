@@ -10,7 +10,7 @@ export default function RecentProjects() {
   return (
     <section
       id="projects"
-      className="mx-auto w-full max-w-5xl scroll-mt-20 px-4"
+      className="mx-auto w-full max-w-5xl scroll-mt-32 px-4"
     >
       <h2 className="font-heading text-4xl leading-tight md:text-5xl">
         Things I&apos;ve put on the road

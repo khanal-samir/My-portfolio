@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { email, navLinks } from "../lib/data";
-import NavTruck from "./nav-truck";
+import RouteStrip from "./route-strip";
 import ThemeToggle from "./theme-toggle";
 
 const item =
@@ -53,7 +53,7 @@ export default function Navbar() {
           <ThemeToggle />
         </div>
       </nav>
-      {pathname === "/" && <NavTruck />}
+      {pathname === "/" && <RouteStrip />}
     </header>
   );
 }
