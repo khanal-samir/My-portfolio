@@ -36,9 +36,9 @@ import { repaint } from "./paint";
 import { KiteButton, Lamp, LightsButton, PaintButton, tool } from "./tools";
 import Truck from "./truck";
 
-const GREETING = "min(62vw, 19rem, 44svh)";
+const GREETING = "var(--greeting)";
 // A soft hole in the cloud layer, just larger than the word (605 by 273)
-const hole = `radial-gradient(calc(${GREETING} * 0.9) calc(${GREETING} * 0.451) at 50% calc(3% + ${GREETING} * 0.2255), transparent 75%, #000 100%)`;
+const hole = `radial-gradient(calc(${GREETING} * 0.9) calc(${GREETING} * 0.451) at 50% calc(var(--greeting-top) + ${GREETING} * 0.2255), transparent 75%, #000 100%)`;
 const CLOUD_GAP = { maskImage: hole, WebkitMaskImage: hole };
 
 // Fetched the first time it is flown
@@ -594,7 +594,7 @@ export default function Scene() {
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
-      className="relative h-[clamp(470px,calc(100svh-8.5rem),540px)] touch-pan-y select-none overflow-hidden overflow-clip data-[grabbing]:cursor-grabbing motion-safe:cursor-grab sm:h-[clamp(540px,calc(100svh-8.5rem),720px)]"
+      className="hero-scene relative h-[max(440px,calc(100svh-59px))] touch-pan-y select-none overflow-hidden overflow-clip data-[grabbing]:cursor-grabbing motion-safe:cursor-grab"
       style={{
         background: "linear-gradient(var(--sky-top), var(--sky-low) 72%)",
       }}
@@ -610,7 +610,7 @@ export default function Scene() {
         <Peaks />
       </Layer>
 
-      <div className="pointer-events-none absolute inset-x-0 top-[3%] flex justify-center text-white">
+      <div className="pointer-events-none absolute inset-x-0 top-[var(--greeting-top)] flex justify-center text-white">
         <AppleHelloEffectNepali
           lang="ne"
           durationScale={0.4}
@@ -685,7 +685,7 @@ export default function Scene() {
 
       <div
         ref={truckRef}
-        className="drive-in pointer-events-none absolute bottom-[72px] left-1/2 -ml-[min(44vw,290px)] w-[min(84vw,560px)]"
+        className="drive-in pointer-events-none absolute bottom-[72px] left-1/2 -ml-[calc(var(--hero-truck)*0.52)] w-[var(--hero-truck)]"
       >
         <Truck load={<Load />} />
         <button

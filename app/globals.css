@@ -294,6 +294,20 @@ html.dark ::selection {
   }
 }
 
+/* The hero fills the first screen, so its parts grow with the height */
+.hero-scene {
+  --hero-truck: min(84vw, 720px, max(66svh, min(560px, 74svh)));
+  --greeting: min(62vw, 44svh, max(19rem, 38svh));
+  --greeting-top: 3%;
+}
+/* Tall phones have room for a bigger greeting under the buttons */
+@media (max-width: 639px) and (min-height: 700px) {
+  .hero-scene {
+    --greeting: min(78vw, 40svh);
+    --greeting-top: 128px;
+  }
+}
+
 /* The road along the bottom of the screen, with the truck standing on it */
 .dock {
   --truck: 96px;

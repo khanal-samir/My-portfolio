@@ -75,18 +75,24 @@ const NEAR = hill(56, [
 function Tiles({
   id,
   height,
+  tall,
   children,
 }: {
   id: string;
   height: number;
+  /** Mountains stretch up into a tall screen: smaller is taller. */
+  tall?: number;
   children: React.ReactNode;
 }) {
   return (
     <svg
       width={TILE * TILES}
-      height={height}
       viewBox={`0 0 ${TILE * TILES} ${height}`}
+      preserveAspectRatio="none"
       className="block"
+      style={{
+        height: tall ? `max(${height}px, ${height / tall}svh)` : height,
+      }}
       aria-hidden
     >
       <defs>
@@ -128,7 +134,7 @@ export const Clouds = () => (
 );
 
 export const Peaks = () => (
-  <Tiles id="sc-peaks" height={400}>
+  <Tiles id="sc-peaks" height={400} tall={6.5}>
     <path d={`M${line(RANGE)}V400H0Z`} fill="var(--peak)" />
     {RANGE.slice(1, -1).map(([x, y], i) => {
       const prev = RANGE[i];
@@ -150,13 +156,13 @@ export const Peaks = () => (
 );
 
 export const FarHills = () => (
-  <Tiles id="sc-far" height={220}>
+  <Tiles id="sc-far" height={220} tall={7.5}>
     <path d={FAR} fill="var(--hill-far)" />
   </Tiles>
 );
 
 export const NearHills = () => (
-  <Tiles id="sc-near" height={170}>
+  <Tiles id="sc-near" height={170} tall={8.5}>
     <path d={NEAR} fill="var(--hill-near)" />
   </Tiles>
 );

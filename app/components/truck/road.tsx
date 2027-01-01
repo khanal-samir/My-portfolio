@@ -4,7 +4,7 @@ import { goTo } from "../../lib/go-to";
 import { STOPS } from "../../lib/stops";
 
 // Clear of the crest and of the crates on the roof
-export const SIGN_BOTTOM = "calc(72px + min(84vw, 560px) * 0.52)";
+export const SIGN_BOTTOM = "calc(72px + var(--hero-truck) * 0.52)";
 
 /** An overhead sign for each stop. The scene slides them along the road. */
 export function Signs({ stops }: { stops: typeof STOPS }) {
