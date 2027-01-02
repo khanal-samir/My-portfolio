@@ -1,27 +1,23 @@
 import type { Metadata } from "next";
-import { Caveat, Great_Vibes, Inter, JetBrains_Mono } from "next/font/google";
-import localFont from "next/font/local";
+import { JetBrains_Mono, Mukta, Yatra_One } from "next/font/google";
 import "./globals.css";
+import Intro from "@/app/components/intro";
 import Navbar from "@/app/components/navbar";
 import Footer from "@/app/components/footer";
-import FloatingThemeToggle from "@/app/components/floating-theme-toggle";
 import ThemeProvider from "@/app/providers";
-import Intro from "@/app/components/intro";
 
-const satoshi = localFont({
-  src: [
-    { path: "./fonts/Satoshi-Light.woff2", weight: "300", style: "normal" },
-    { path: "./fonts/Satoshi-Regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/Satoshi-Medium.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/Satoshi-Bold.woff2", weight: "700", style: "normal" },
-    { path: "./fonts/Satoshi-Black.woff2", weight: "900", style: "normal" },
-  ],
+// Yatra One is drawn from hand-painted Indian railway signs, and covers
+// Devanagari and Latin in the same hand.
+const yatra = Yatra_One({
+  subsets: ["latin", "devanagari"],
+  weight: "400",
   variable: "--font-heading",
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
+const mukta = Mukta({
+  subsets: ["latin", "devanagari"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-body",
   display: "swap",
 });
@@ -32,23 +28,10 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const caveat = Caveat({
-  subsets: ["latin"],
-  variable: "--font-hand",
-  display: "swap",
-});
-
-const greatVibes = Great_Vibes({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-script",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   title: "Samir Khanal",
   description:
-    "Full-stack developer specializing in modern web technologies. Building scalable applications with React, TypeScript, and Node.js.",
+    "Samir Khanal is a full-stack software engineer in Nepal. Works with TypeScript, React, Next.js, NestJS and PostgreSQL.",
 };
 
 export default function RootLayout({
@@ -59,7 +42,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${satoshi.variable} ${inter.variable} ${jetbrainsMono.variable} ${caveat.variable} ${greatVibes.variable} font-body relative min-h-screen overflow-x-hidden antialiased`}
+        className={`${yatra.variable} ${mukta.variable} ${jetbrainsMono.variable} font-body relative min-h-screen overflow-x-clip text-[17px] antialiased`}
       >
         <ThemeProvider
           attribute="class"
@@ -72,11 +55,8 @@ export default function RootLayout({
           </noscript>
           <Intro />
           <Navbar />
-          <main className="mx-auto max-w-3xl border-x border-solid border-[hsl(var(--border))] px-4">
-            {children}
-          </main>
+          <main>{children}</main>
           <Footer />
-          <FloatingThemeToggle />
         </ThemeProvider>
       </body>
     </html>

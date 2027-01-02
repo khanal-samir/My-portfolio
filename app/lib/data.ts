@@ -30,6 +30,8 @@ import {
   SiGnubash,
 } from "react-icons/si";
 
+export const fullName = "Samir Khanal";
+export const title = "Full-stack software engineer";
 export const email = "khanalsamirwork@gmail.com";
 export const githubUsername = "khanal-samir";
 
@@ -92,7 +94,7 @@ export const techStack = [
   { name: "Bash", href: "https://www.gnu.org/software/bash/", icon: SiGnubash },
   { name: "Docker", href: "https://www.docker.com/", icon: FaDocker },
   {
-    name: "Github Actions",
+    name: "GitHub Actions",
     href: "https://github.com/features/actions",
     icon: SiGithubactions,
   },
@@ -120,11 +122,11 @@ export const experiences = [
     type: "Full-time",
     website: "https://www.dohoro.com/",
     description:
-      "Contributing to the frontend and backend development of an ERP software system, collaborating with cross-functional teams to deliver reliable, scalable business software.",
+      "I build features for the company's ERP on both sides of the stack: the React screens and the Express APIs behind them.",
     bullets: [
-      "Building an ERP software system, working across frontend and backend development.",
-      "Developed features with React, Express, RTK Query, and Redux Toolkit for efficient state management and data fetching.",
-      "Participated in sprint planning meetings and collaborated with cross-functional teams.",
+      "React front end, with RTK Query for fetching data and Redux Toolkit for shared state.",
+      "Express APIs that serve those screens.",
+      "Sprint planning with the rest of the team.",
     ],
     tech: [
       "React",
@@ -143,12 +145,12 @@ export const experiences = [
     type: "Full-time",
     website: "https://syncgtm.com/",
     description:
-      "Contributed to the development of scalable full-stack applications, collaborating with cross-functional teams to deliver high-quality software. Focused on building robust backend services and responsive frontend interfaces that handled real-time data and complex business logic.",
+      "I worked on three parts of the product: its data tables, its connections to other platforms, and its AI workflows.",
     bullets: [
-      "Worked on frontend row virtualization and pagination to handle large numbers of rows.",
-      "Optimized cell-level operations and data updates using batch processing to minimize transaction overhead.",
-      "Integrated multiple business platforms via REST APIs and webhooks.",
-      "Built agentic workflows using multiple AI providers to automate business processes.",
+      "Virtualized and paginated the tables so they could handle large numbers of rows.",
+      "Grouped cell updates into batches to cut the overhead of many small transactions.",
+      "Connected outside business platforms through REST APIs and webhooks.",
+      "Built agent workflows on OpenAI and Anthropic models to automate business processes.",
     ],
     tech: [
       "React",
@@ -169,11 +171,11 @@ export const experiences = [
     type: "Part-time",
     website: "https://theoccupi.com/",
     description:
-      "Worked on frontend features for a property technology platform, focusing on building polished, interactive user interfaces.",
+      "A part-time internship on the dashboard of a property platform.",
     bullets: [
-      "Designed and implemented interactive dashboard components and modal popups for advertisements, quizzes, and rewards.",
-      "Built and refactored React components with clean, reusable patterns.",
-      "Collaborated with designers to translate Figma mockups into pixel-perfect implementations.",
+      "Built dashboard components, and the popups for ads, quizzes and rewards.",
+      "Turned Figma designs into React components.",
+      "Refactored older React components so they could be reused.",
     ],
     tech: ["React", "TypeScript", "Tailwind CSS", "Figma"],
   },
@@ -182,25 +184,7 @@ export const experiences = [
 export const education = {
   degree: "Bachelor of Science in Computer Science & Information Technology",
   school: "Tribhuvan University",
-  duration: "Running since 2023",
+  duration: "Joined in 2023",
   description:
-    "Pursuing a comprehensive education in computer science, covering core concepts such as algorithms, data structures, software engineering, and database systems. Engaging in projects and coursework that emphasize practical application of programming skills and problem-solving abilities.",
+    "Coursework in algorithms, data structures, software engineering and databases. Nepal Tech, the laptop store under Projects, was built for a college project.",
 } as const;
-
-export const footerSocials = [
-  {
-    name: "GitHub",
-    icon: FaGithub,
-    href: "https://github.com/khanal-samir",
-  },
-  {
-    name: "LinkedIn",
-    icon: FaLinkedin,
-    href: "https://www.linkedin.com/in/samir-khanal-713b68281/",
-  },
-  {
-    name: "X (Twitter)",
-    icon: FaXTwitter,
-    href: "https://x.com/samir__dev",
-  },
-] as const;

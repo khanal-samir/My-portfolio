@@ -1,143 +1,179 @@
-import Image from "next/image";
-import Link from "next/link";
-import { CodeXml, FileText, GraduationCap, Mail } from "lucide-react";
-import { education, email, experiences, socials } from "../lib/data";
-import HandNote from "./ui/hand-note";
-import GithubGraph from "./github-graph";
-import { SpotlightLogo } from "./ui/spotlight-logo";
+"use client";
+
+import { useEffect, useRef } from "react";
+import { ArrowDown } from "lucide-react";
+import { experiences, fullName, socials, title } from "../lib/data";
+import HeroBus from "./hero-bus";
+import { Clouds, FarHills, NearHills, Peaks, Stars } from "./scenery";
 
 const current = experiences[0];
 
-const strong = "font-medium text-[hsl(var(--foreground))]";
-const link =
-  "font-medium text-[hsl(var(--foreground))] underline decoration-[hsl(var(--accent)/0.5)] underline-offset-4 transition-colors hover:text-[hsl(var(--accent))] hover:decoration-[hsl(var(--accent))]";
-
-const info = [
-  {
-    icon: CodeXml,
-    label: `${current.role} @${current.company}`,
-    href: current.website,
-  },
-  { icon: GraduationCap, label: `CSIT @${education.school}` },
-  { icon: Mail, label: email, href: `mailto:${email}` },
-  { icon: FileText, label: "Resume", href: "/samir-khanal-resume.pdf" },
-];
-
-const iconBox =
-  "flex size-7 shrink-0 items-center justify-center rounded-md border border-solid border-[hsl(var(--border))] bg-[hsl(var(--muted))]/60 text-[hsl(var(--muted-foreground))]";
+// How each layer answers the page and the pointer. `drop` is how far it sinks
+// per pixel scrolled, `sway` how far it slides, in px. Near things sway most.
+const LAYERS = {
+  sun: { drop: -0.14, sway: 3 },
+  peaks: { drop: 0.24, sway: -7 },
+  far: { drop: 0.12, sway: -14 },
+  near: { drop: 0, sway: -24 },
+};
+type Layer = keyof typeof LAYERS;
 
 export default function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const hero = heroRef.current!;
+    const layers = Array.from(
+      hero.querySelectorAll<HTMLElement>("[data-layer]"),
+    ).map((el) => ({ el, ...LAYERS[el.dataset.layer as Layer] }));
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const mouse = matchMedia("(hover: hover) and (pointer: fine)");
+
+    let frame = 0;
+    let last = 0;
+    let to = 0; // Pointer across the hero, -1 to 1
+    const at = { p: 0, v: 0 };
+
+    // Scroll is read straight, so scrolling back undoes it exactly
+    function paint() {
+      const y = still.matches
+        ? 0
+        : Math.min(Math.max(scrollY, 0), hero.offsetHeight);
+      for (const { el, drop, sway } of layers)
+        el.style.transform = `translate3d(${(at.p * sway).toFixed(2)}px,${(y * drop).toFixed(1)}px,0)`;
+    }
+
+    // The pointer is followed by a soft spring, not copied
+    function tick(now: number) {
+      const dt = Math.min((now - last) / 1000, 0.033);
+      last = now;
+      at.v += ((to - at.p) * 60 - at.v * 14) * dt;
+      at.p += at.v * dt;
+      const moving = Math.abs(at.v) > 0.002 || Math.abs(to - at.p) > 0.002;
+      if (!moving) at.p = to;
+      paint();
+      frame = moving ? requestAnimationFrame(tick) : 0;
+    }
+
+    function lookTo(x: number) {
+      to = x;
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function move(e: PointerEvent) {
+      if (still.matches || !mouse.matches) return;
+      lookTo((e.clientX / innerWidth) * 2 - 1);
+    }
+    const leave = () => lookTo(0);
+
+    function onPreference() {
+      cancelAnimationFrame(frame);
+      frame = to = at.p = at.v = 0;
+      paint();
+    }
+
+    paint();
+    addEventListener("scroll", paint, { passive: true });
+    hero.addEventListener("pointermove", move);
+    hero.addEventListener("pointerleave", leave);
+    still.addEventListener("change", onPreference);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", paint);
+      hero.removeEventListener("pointermove", move);
+      hero.removeEventListener("pointerleave", leave);
+      still.removeEventListener("change", onPreference);
+    };
+  }, []);
+
   return (
-    <section>
-      <div className="line-b relative flex h-44 items-center justify-center overflow-hidden md:h-60">
-        <div aria-hidden className="grid-paper absolute inset-0" />
+    <section
+      ref={heroRef}
+      className="dawn relative flex flex-col overflow-clip"
+    >
+      <Stars />
+      <Clouds />
+      <div
+        data-layer="sun"
+        className="absolute bottom-[calc(var(--lane)+var(--range)*0.42)] left-[72%] w-[calc(var(--range)*0.5)] md:left-[calc(50%-19px)]"
+      >
+        <div className="dawn-sun aspect-square rounded-full bg-[var(--sun)] shadow-[0_0_0_18px_color-mix(in_srgb,var(--sun)_28%,transparent),0_0_0_44px_color-mix(in_srgb,var(--sun)_14%,transparent)]" />
+      </div>
+      {/* The fishtail summit stands clear of the words */}
+      <div
+        data-layer="peaks"
+        className="absolute bottom-[var(--lane)] left-[calc(min(70%,50%+240px)-2666px)]"
+      >
         <div
-          aria-hidden
-          className="absolute left-1/2 top-1/2 h-32 w-2/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[hsl(var(--accent))]/15 blur-3xl"
-        />
-        <div className="relative w-64 animate-fade-in md:w-80">
-          <SpotlightLogo />
+          className="dawn-rise"
+          style={{ "--from": "28px" } as React.CSSProperties}
+        >
+          <Peaks />
         </div>
       </div>
-
-      <div className="line-b grid animate-fade-in grid-cols-[auto_1fr] opacity-0 [animation-delay:100ms]">
-        <div className="border-r border-solid border-[hsl(var(--border))] p-2">
-          <Image
-            src="/avatar.png"
-            alt="Samir Khanal"
-            width={160}
-            height={160}
-            className="size-24 rounded-full object-cover ring-1 ring-[hsl(var(--border))] ring-offset-2 ring-offset-[hsl(var(--background))] md:size-32"
-            priority
-          />
+      <div
+        data-layer="far"
+        className="absolute bottom-[var(--lane)] left-[-1800px]"
+      >
+        <div
+          className="dawn-rise"
+          style={{ "--from": "18px" } as React.CSSProperties}
+        >
+          <FarHills />
         </div>
-        <div className="flex min-w-0 flex-col justify-center px-3 py-3 sm:px-4">
-          <h1 className="font-heading text-xl font-bold tracking-tight text-[hsl(var(--foreground))] md:text-2xl">
-            Samir Khanal
+      </div>
+      <div
+        data-layer="near"
+        className="absolute bottom-[var(--lane)] left-[-1800px]"
+      >
+        <NearHills />
+      </div>
+      <div className="hero-road">
+        <HeroBus />
+      </div>
+
+      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-[calc(var(--lane)+var(--range)*1.02)] pt-24 md:pb-[calc(var(--lane)+var(--range)*0.84)] md:pt-5">
+        <div>
+          <h1 className="whitespace-nowrap font-heading text-[min(3rem,13.5vw)] leading-[1.05] sm:text-6xl lg:text-7xl">
+            {fullName}
           </h1>
-          <p className="mt-1 font-heading text-xl font-medium tracking-tight text-[hsl(var(--foreground))] sm:text-2xl md:text-3xl">
-            Software Engineer
+          <p className="mt-2 font-heading text-xl sm:text-2xl">{title}</p>
+          <p className="mt-4 max-w-[44ch] text-lg leading-8">
+            I build web apps in TypeScript, and move faster with AI tools like
+            Claude Code and Cursor. Currently at{" "}
+            <a
+              href={current.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline decoration-2 underline-offset-4"
+            >
+              Dohoro
+            </a>
+            .
           </p>
-          <p className="pt-1 font-mono text-[10px] text-[hsl(var(--muted-foreground))] sm:text-xs md:text-sm">
-            Full-stack · Real-time systems
-          </p>
-        </div>
-      </div>
-
-      <nav className="relative flex animate-fade-in gap-2 px-4 pt-4 opacity-0 [animation-delay:200ms]">
-        <HandNote>follow me</HandNote>
-        {socials.map(({ name, href, icon: Icon }) => (
-          <a
-            key={name}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={name}
-            className={`${iconBox} size-8 transition-colors duration-150 hover:border-[hsl(var(--accent))] hover:text-[hsl(var(--accent))]`}
-          >
-            <Icon className="size-4" />
-          </a>
-        ))}
-      </nav>
-
-      <ul className="line-b grid animate-fade-in gap-3 px-4 py-4 font-mono text-sm opacity-0 [animation-delay:250ms] md:grid-cols-2">
-        {info.map(({ icon: Icon, label, href }) => (
-          <li
-            key={label}
-            className="flex min-w-0 items-center gap-3 md:first:col-span-2"
-          >
-            <span className={iconBox}>
-              <Icon className="size-4" />
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <a href="#projects" className="sign px-4 py-2 font-semibold">
+              See my work
+              <ArrowDown className="size-5" aria-hidden />
+            </a>
+            <span className="flex">
+              {socials.map(({ name, href, icon: Icon }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={name}
+                  className="flex size-11 items-center justify-center transition-transform duration-150 ease-out active:scale-95 [@media(hover:hover)]:hover:-translate-y-0.5"
+                >
+                  <Icon className="size-6" aria-hidden />
+                </a>
+              ))}
             </span>
-            {href ? (
-              <a
-                href={href}
-                target={
-                  href.startsWith("http") || href.endsWith(".pdf")
-                    ? "_blank"
-                    : undefined
-                }
-                rel="noopener noreferrer"
-                className="break-words text-[hsl(var(--foreground))] underline-offset-4 transition-colors hover:text-[hsl(var(--accent))] hover:underline"
-              >
-                {label}
-              </a>
-            ) : (
-              <span className="text-[hsl(var(--foreground))]">{label}</span>
-            )}
-          </li>
-        ))}
-      </ul>
-
-      <GithubGraph />
-
-      <div className="animate-fade-in px-4 py-6 opacity-0 [animation-delay:300ms]">
-        <p className="font-hand text-3xl leading-none text-[hsl(var(--foreground))]">
-          Hello there!
-        </p>
-        <ul className="mt-4 flex list-disc flex-col gap-2.5 pl-5 text-[15px] leading-7 text-[hsl(var(--muted-foreground))] marker:text-[hsl(var(--accent))]">
-          <li>
-            I&apos;m <span className={strong}>Samir</span>, a full-stack
-            software engineer with{" "}
-            <span className="font-semibold text-[hsl(var(--accent))]">
-              2+ years
-            </span>{" "}
-            of professional experience shipping production web apps, from
-            data-heavy dashboards to real-time systems.
-          </li>
-          <li>
-            I care about the parts users never see: fast queries, clean APIs,
-            and code the next developer can read. Lately I&apos;m exploring AI
-            agents and LLM tooling.
-          </li>
-          <li>
-            Outside work I build side projects and{" "}
-            <Link href="/blog" className={link}>
-              write
-            </Link>{" "}
-            about what I learn.
-          </li>
-        </ul>
+          </div>
+        </div>
       </div>
     </section>
   );

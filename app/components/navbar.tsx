@@ -3,33 +3,35 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navLinks } from "../lib/data";
+import PhotoDialog from "./photo-dialog";
+import ThemeToggle from "./theme-toggle";
+
+const item =
+  "flex min-h-11 items-center justify-center text-[15px] font-semibold sm:text-[17px] underline-offset-8 decoration-[3px] transition-colors duration-150 hover:text-[hsl(var(--accent))]";
 
 export default function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[hsl(var(--background))]/95 backdrop-blur supports-[backdrop-filter]:bg-[hsl(var(--background))]/80">
-      <nav className="mx-auto flex max-w-3xl items-center justify-between border-x border-b border-solid border-[hsl(var(--border))] px-4 py-3">
-        <Link
-          href="/"
-          className="font-heading text-lg font-bold tracking-tight text-[hsl(var(--foreground))]"
-        >
-          <span className="hidden md:inline">Samir Khanal</span>
-          <span className="inline md:hidden">S.K</span>
-        </Link>
-        <div className="flex items-center gap-5">
+    <header className="sticky top-0 z-50 border-b-[3px] border-solid border-[var(--ink)] bg-[hsl(var(--background))]">
+      <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
+        <div className="flex items-center gap-3">
+          <PhotoDialog />
+          <Link href="/" className="hidden font-heading text-xl sm:block">
+            Samir Khanal
+          </Link>
+        </div>
+        <div className="flex items-center gap-2.5 sm:gap-6">
           {navLinks.map(({ href, label }) => {
-            const isActive =
-              href === "/" ? pathname === "/" : pathname.startsWith(href);
+            // Every path starts with "/", so home has to match exactly
+            const active =
+              href === "/" ? pathname === href : pathname.startsWith(href);
             return (
               <Link
                 key={href}
                 href={href}
-                className={`text-sm font-medium transition-colors duration-150 ${
-                  isActive
-                    ? "text-[hsl(var(--accent))]"
-                    : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--accent))]"
-                }`}
+                aria-current={active ? "page" : undefined}
+                className={`${item} ${active ? "underline decoration-[hsl(var(--accent))]" : ""}`}
               >
                 {label}
               </Link>
@@ -39,10 +41,11 @@ export default function Navbar() {
             href="/samir-khanal-resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors duration-150"
+            className={item}
           >
             Resume
           </a>
+          <ThemeToggle />
         </div>
       </nav>
     </header>
