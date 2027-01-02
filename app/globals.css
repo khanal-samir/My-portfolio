@@ -20,7 +20,8 @@
     --sky-low: #ffe2bd;
     --sun: #ffb52e;
     --cloud: #f4666a;
-    --cloud-lit: #ff9088;
+    --cloud-lit: #ff9a8f;
+    --cloud-deep: #d94a5c;
     --peak: #3b86b3;
     --peak-shade: #2b628f;
     --peak-lit: #ffd08a;
@@ -44,6 +45,7 @@
     --sun: #f4ecd2;
     --cloud: #5d3f78;
     --cloud-lit: #7a4c84;
+    --cloud-deep: #46305f;
     --peak: #33508a;
     --peak-shade: #263c70;
     --peak-lit: #b9c8ee;
@@ -236,6 +238,72 @@ html.dark ::selection {
   .dawn {
     --range: clamp(180px, 36svh, 560px);
     --lane: 64px;
+  }
+}
+
+/* Clouds keep to the open sky: beside the photo on a phone, right of the words
+   on anything wider, and thin out before they get there */
+.clouds {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 11rem;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.cloud {
+  position: absolute;
+  left: 0;
+  width: var(--w);
+  top: var(--y);
+  /* Where it stays when motion is turned down */
+  transform: translateX(var(--park));
+  animation: cloud-drift var(--t) linear var(--d) infinite;
+}
+.cloud:nth-child(1) {
+  --w: 104px;
+  --y: 20%;
+  --t: 46s;
+  --d: -19s;
+  --park: 62cqw;
+}
+.cloud:nth-child(2) {
+  --w: 64px;
+  --y: 52%;
+  --t: 62s;
+  --d: -24s;
+  --park: 34cqw;
+}
+.cloud:nth-child(3) {
+  --w: 48px;
+  --y: 8%;
+  --t: 78s;
+  --d: -8s;
+  --park: 6cqw;
+}
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+@media (min-width: 700px) {
+  .clouds {
+    left: calc(50% + 130px);
+    height: 52%;
+    mask-image: linear-gradient(90deg, transparent, #000 9rem);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9rem);
+  }
+  .cloud:nth-child(1) {
+    --w: clamp(120px, 15vw, 230px);
+  }
+  .cloud:nth-child(2) {
+    --w: clamp(80px, 9vw, 140px);
+    --y: 48%;
+  }
+  .cloud:nth-child(3) {
+    --w: clamp(56px, 6vw, 96px);
   }
 }
 

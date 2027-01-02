@@ -184,7 +184,7 @@ export const experiences = [
 export const education = {
   degree: "Bachelor of Science in Computer Science & Information Technology",
   school: "Tribhuvan University",
-  duration: "Running since 2023",
+  duration: "Joined in 2023",
   description:
-    "Pursuing a comprehensive education in computer science, covering core concepts such as algorithms, data structures, software engineering, and database systems. Engaging in projects and coursework that emphasize practical application of programming skills and problem-solving abilities.",
+    "Algorithms, data structures, software engineering and databases, learned in class and by building real projects.",
 } as const;

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ArrowDown } from "lucide-react";
 import { experiences, fullName, socials, title } from "../lib/data";
 import HeroBus from "./hero-bus";
-import { Cloud, FarHills, NearHills, Peaks, Stars } from "./scenery";
+import { Clouds, FarHills, NearHills, Peaks, Stars } from "./scenery";
 
 const current = experiences[0];
 
@@ -95,16 +95,17 @@ export default function Hero() {
       className="dawn relative flex flex-col overflow-clip"
     >
       <Stars />
+      <Clouds />
       <div
         data-layer="sun"
-        className="absolute bottom-[calc(var(--lane)+var(--range)*0.42)] left-[72%] w-[calc(var(--range)*0.5)] md:left-[max(43%,50%-101px)]"
+        className="absolute bottom-[calc(var(--lane)+var(--range)*0.42)] left-[72%] w-[calc(var(--range)*0.5)] md:left-[calc(50%-19px)]"
       >
         <div className="dawn-sun aspect-square rounded-full bg-[var(--sun)] shadow-[0_0_0_18px_color-mix(in_srgb,var(--sun)_28%,transparent),0_0_0_44px_color-mix(in_srgb,var(--sun)_14%,transparent)]" />
       </div>
-      {/* The fishtail summit stands clear of the photo */}
+      {/* The fishtail summit stands clear of the words */}
       <div
         data-layer="peaks"
-        className="absolute bottom-[var(--lane)] left-[calc(min(61%,50%+158px)-2666px)]"
+        className="absolute bottom-[var(--lane)] left-[calc(min(70%,50%+240px)-2666px)]"
       >
         <div
           className="dawn-rise"
@@ -134,12 +135,25 @@ export default function Hero() {
         <HeroBus />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col-reverse justify-center gap-5 px-4 pb-[calc(var(--lane)+var(--range)*1.02)] pt-5 md:flex-row md:items-center md:justify-between md:gap-12 md:pb-[calc(var(--lane)+var(--range)*0.84)] md:pt-10">
+      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-[calc(var(--lane)+var(--range)*1.02)] pt-5 md:pb-[calc(var(--lane)+var(--range)*0.84)] md:pt-5">
         <div>
-          <h1 className="font-heading text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
-            {fullName}
-          </h1>
-          <p className="mt-2 font-heading text-xl sm:text-2xl">{title}</p>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <Image
+              src="/samir.webp"
+              alt="Samir smiling in front of a mural of mountains"
+              width={384}
+              height={384}
+              sizes="(min-width: 950px) 128px, 96px"
+              className="size-24 shrink-0 rounded-full border-4 border-solid border-[var(--paint-white)] lg:size-32"
+              priority
+            />
+            <div>
+              <h1 className="whitespace-nowrap font-heading text-[min(3rem,13.5vw)] leading-[1.05] md:text-6xl lg:text-7xl">
+                {fullName}
+              </h1>
+              <p className="mt-2 font-heading text-xl sm:text-2xl">{title}</p>
+            </div>
+          </div>
           <p className="mt-4 max-w-[46ch] text-lg leading-8">
             I build data-heavy web apps, from dashboards to real-time systems.
             Right now I&apos;m an {current.role} at{" "}
@@ -172,20 +186,6 @@ export default function Hero() {
                 </a>
               ))}
             </span>
-          </div>
-        </div>
-        <div className="relative w-28 shrink-0 md:w-60 lg:w-[clamp(15rem,34svh,19rem)]">
-          <Cloud className="absolute -right-[38%] top-[8%] w-[85%]" />
-          <div className="relative rounded-2xl border-[3px] border-solid border-[var(--ink)] bg-[var(--paint-red)] p-1.5 md:p-2.5">
-            <Image
-              src="/avatar.png"
-              alt="Samir giving a thumbs up in front of a mural of blue mountains and coral clouds"
-              width={512}
-              height={640}
-              sizes="(min-width: 950px) 304px, (min-width: 700px) 240px, 112px"
-              className="aspect-[4/5] w-full rounded-lg border-2 border-solid border-[var(--paint-gold)] object-cover object-[50%_20%] md:border-[3px]"
-              priority
-            />
           </div>
         </div>
       </div>

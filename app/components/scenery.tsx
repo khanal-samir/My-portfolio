@@ -135,20 +135,66 @@ export const NearHills = () => (
   </Tiles>
 );
 
-export function Cloud({ className }: { className: string }) {
+// Each puff is a circle: where it is, how big, and how much of it is sunlit
+const PUFFS = [
+  [
+    [44, 88, 26, 17],
+    [82, 62, 36, 27],
+    [130, 48, 44, 34],
+    [176, 68, 34, 24],
+    [208, 90, 24, 14],
+  ],
+  [
+    [40, 92, 22, 13],
+    [74, 74, 32, 23],
+    [116, 66, 30, 20],
+    [154, 52, 40, 31],
+    [200, 84, 30, 20],
+  ],
+] as const;
+
+/** A coral cloud from the mural: dark underneath, lit from the upper left. */
+function Cloud({ shape }: { shape: 0 | 1 }) {
+  const puffs = PUFFS[shape];
+  const id = `sc-cloud-${shape}`;
   return (
-    <svg viewBox="0 -8 200 99" className={className} aria-hidden>
-      <path
-        d="M0 90a34 34 0 0 1 20-58 46 46 0 0 1 84-14 40 40 0 0 1 62 22 30 30 0 0 1 20 50Z"
-        fill="var(--cloud)"
-      />
-      <path
-        d="M30 44a36 36 0 0 1 70-18 30 30 0 0 1 48 20 46 46 0 0 0-50 10 40 40 0 0 0-68-12Z"
-        fill="var(--cloud-lit)"
-      />
+    <svg viewBox="0 0 240 118" className="block w-full">
+      <clipPath id={id}>
+        <rect x="16" y="78" width="218" height="38" rx="19" />
+        {puffs.map(([x, y, r]) => (
+          <circle key={x} cx={x} cy={y} r={r} />
+        ))}
+      </clipPath>
+      <g clipPath={`url(#${id})`}>
+        <path d="M0 0H240V118H0Z" fill="var(--cloud)" />
+        {puffs.map(([x, y, r, lit]) => (
+          <circle
+            key={x}
+            cx={x - r * 0.2}
+            cy={y - r * 0.24}
+            r={lit}
+            fill="var(--cloud-lit)"
+          />
+        ))}
+        <path
+          d="M0 104q18-14 38-4 20-16 46-2 22-14 48 0 24-14 48 0 22-12 60 4V118H0Z"
+          fill="var(--cloud-deep)"
+        />
+      </g>
     </svg>
   );
 }
+
+/** Three of them, drifting over at their own pace. */
+export const Clouds = () => (
+  <div aria-hidden className="clouds">
+    {([0, 1, 0] as const).map((shape, i) => (
+      <div key={i} className="cloud">
+        <Cloud shape={shape} />
+      </div>
+    ))}
+  </div>
+);
 
 // Along the top and down the right, clear of the words
 const STARS: readonly Pt[] = [
