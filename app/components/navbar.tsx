@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navLinks } from "../lib/data";
+import PhotoDialog from "./photo-dialog";
 import ThemeToggle from "./theme-toggle";
 
 const item =
@@ -14,14 +15,12 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b-[3px] border-solid border-[var(--ink)] bg-[hsl(var(--background))]">
       <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
-        <Link
-          href="/"
-          className="font-heading text-xl"
-          aria-label="Samir Khanal, home"
-        >
-          <span className="hidden sm:inline">Samir Khanal</span>
-          <span className="sm:hidden">SK</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <PhotoDialog />
+          <Link href="/" className="hidden font-heading text-xl sm:block">
+            Samir Khanal
+          </Link>
+        </div>
         <div className="flex items-center gap-2.5 sm:gap-6">
           {navLinks.map(({ href, label }) => {
             // Every path starts with "/", so home has to match exactly

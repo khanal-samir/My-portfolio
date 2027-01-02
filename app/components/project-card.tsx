@@ -13,7 +13,7 @@ export default function ProjectCard({
   index: number;
   as?: "h2" | "h3";
 }) {
-  const [short, rest] = project.title.split(" — ");
+  const [short, rest] = project.title.split(": ");
   return (
     <article className="group flex flex-col">
       <Tailgate

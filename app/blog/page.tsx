@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Blog | Samir Khanal",
   description:
-    "Notes on full-stack engineering, LLM apps, and things I learn while building.",
+    "Things I worked out while building web and LLM apps, written down.",
 };
 
 function formatDate(date: string) {
@@ -26,14 +26,13 @@ export default function BlogPage() {
     <div className="mx-auto max-w-3xl pb-16 pt-6">
       <SectionHeading as="h1" title="Blog" />
       <p className="line-b px-4 pb-5 text-[17px] leading-8 text-[hsl(var(--muted-foreground))]">
-        Notes on full-stack engineering, LLM apps, and things I learn while
-        building.
+        Things I worked out while building web and LLM apps, written down.
       </p>
 
       <div className="py-2">
         {posts.length === 0 && (
           <p className="px-4 py-8 text-sm text-[hsl(var(--muted-foreground))]">
-            No posts yet. Check back soon!
+            No posts here yet.
           </p>
         )}
 

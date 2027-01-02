@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import { ArrowDown } from "lucide-react";
 import { experiences, fullName, socials, title } from "../lib/data";
 import HeroBus from "./hero-bus";
@@ -135,28 +134,15 @@ export default function Hero() {
         <HeroBus />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-[calc(var(--lane)+var(--range)*1.02)] pt-5 md:pb-[calc(var(--lane)+var(--range)*0.84)] md:pt-5">
+      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 pb-[calc(var(--lane)+var(--range)*1.02)] pt-24 md:pb-[calc(var(--lane)+var(--range)*0.84)] md:pt-5">
         <div>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-            <Image
-              src="/samir.webp"
-              alt="Samir smiling in front of a mural of mountains"
-              width={384}
-              height={384}
-              sizes="(min-width: 950px) 128px, 96px"
-              className="size-24 shrink-0 rounded-full border-4 border-solid border-[var(--paint-white)] lg:size-32"
-              priority
-            />
-            <div>
-              <h1 className="whitespace-nowrap font-heading text-[min(3rem,13.5vw)] leading-[1.05] md:text-6xl lg:text-7xl">
-                {fullName}
-              </h1>
-              <p className="mt-2 font-heading text-xl sm:text-2xl">{title}</p>
-            </div>
-          </div>
-          <p className="mt-4 max-w-[46ch] text-lg leading-8">
-            I build data-heavy web apps, from dashboards to real-time systems.
-            Right now I&apos;m an {current.role} at{" "}
+          <h1 className="whitespace-nowrap font-heading text-[min(3rem,13.5vw)] leading-[1.05] sm:text-6xl lg:text-7xl">
+            {fullName}
+          </h1>
+          <p className="mt-2 font-heading text-xl sm:text-2xl">{title}</p>
+          <p className="mt-4 max-w-[44ch] text-lg leading-8">
+            I build web apps with React, Next.js and NestJS, and move faster
+            with AI tools like Claude Code and Cursor. Currently at{" "}
             <a
               href={current.website}
               target="_blank"

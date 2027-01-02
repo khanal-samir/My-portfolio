@@ -16,11 +16,10 @@ export default function Footer() {
             </p>
             <p className="mt-2 text-lg text-white/85">See you again</p>
             <h2 className="mt-10 font-heading text-3xl leading-tight sm:text-4xl">
-              Let&apos;s work together
+              Get in touch
             </h2>
             <p className="mx-auto mt-2 max-w-[46ch] text-lg text-white/85">
-              Have a project in mind or just want to say hi? My inbox is always
-              open.
+              Email me about work, a project, or anything you read here.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <a

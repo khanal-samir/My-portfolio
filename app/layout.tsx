@@ -31,7 +31,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Samir Khanal",
   description:
-    "Full-stack developer specializing in modern web technologies. Building scalable applications with React, TypeScript, and Node.js.",
+    "Samir Khanal is a full-stack software engineer in Nepal. Works with TypeScript, React, Next.js, NestJS and PostgreSQL.",
 };
 
 export default function RootLayout({

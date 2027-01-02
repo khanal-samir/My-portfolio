@@ -13,7 +13,7 @@ export default function RecentProjects() {
       className="mx-auto w-full max-w-5xl scroll-mt-20 px-4"
     >
       <h2 className="font-heading text-4xl leading-tight md:text-5xl">
-        Things I&apos;ve put on the road
+        Projects
       </h2>
       <div className="mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, i) => (

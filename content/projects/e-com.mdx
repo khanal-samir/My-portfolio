@@ -1,6 +1,6 @@
 ---
-title: "Nepal Tech — Laptop E-commerce"
-description: "A laptop store for Nepal with product search, persistent carts, checkout, eSewa and Khalti sandbox payments, and an admin dashboard for products, orders, and inventory."
+title: "Nepal Tech: Laptop E-commerce"
+description: "A laptop store with search, a cart that survives signing in, and checkout through the eSewa and Khalti test gateways. Built for a college project."
 type: "College"
 order: 3
 github: "https://github.com/khanal-samir/e-com"
@@ -18,14 +18,14 @@ tech:
     "Vitest",
   ]
 sections:
-  - title: "Overview"
-    content: "Nepal Tech is a laptop e-commerce store built for a college project. Next.js Server Components render the storefront, while Server Actions handle cart updates, checkout, and admin operations. Drizzle ORM and PostgreSQL on Neon store products, customer carts, orders, and payment records."
-  - title: "Shopping and accounts"
-    content: "Customers can search and filter laptops, browse specifications and image galleries, and track their orders. Guest carts persist locally and merge into an account cart after sign-in. Better Auth supports email and password authentication, optional Google sign-in, and separate customer and admin roles."
-  - title: "Checkout and payments"
-    content: "Checkout supports cash on delivery, eSewa UAT, and Khalti sandbox payments. The server recalculates prices and reserves stock inside a database transaction. Online payments use server-side verification, and failed or expired orders release reserved inventory. Payment callbacks apply order updates idempotently to avoid processing the same payment twice."
-  - title: "Admin and testing"
-    content: "The admin panel manages laptop specifications, product images, stock, order statuses, and payment history, with server-side role checks on pages and actions. ImageKit handles signed image uploads. Vitest covers pricing, validation, payment signatures, checkout, inventory, authorization, and storefront smoke checks."
+  - title: "What it does"
+    content: "Customers search and filter laptops, read full specifications, check out and track their orders. You can fill a cart before signing in, and it merges into your account when you do."
+  - title: "Checkout"
+    content: "You can pay with cash on delivery, eSewa or Khalti. Both gateways run in test mode, so no real money moves. The server works out the price again and reserves the stock inside one database transaction. It then checks each payment with the gateway itself. A failed or expired order puts its stock back, and a repeated callback does not count twice."
+  - title: "Admin panel"
+    content: "Staff manage laptops, photos, stock, orders and payments. Every admin page and action checks the role on the server."
+  - title: "How it is built"
+    content: "Next.js Server Components and Server Actions, with Drizzle and PostgreSQL on Neon. Better Auth handles accounts and ImageKit stores the photos. Vitest covers pricing, payment signatures, checkout, stock and permissions."
 ---
 
-A college e-commerce project focused on the complete shopping flow, inventory consistency, and Nepal's payment gateways in test environments.
+A college project about getting stock and payments right.

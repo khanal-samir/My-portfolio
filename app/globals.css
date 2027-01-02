@@ -225,6 +225,48 @@ html.dark ::selection {
   transition: grid-template-rows 280ms var(--ease-out);
 }
 
+/* The photo, framed like the back of a truck */
+.photo-dialog {
+  width: min(90vw, 29rem, calc((100svh - 11rem) * 0.91));
+  margin: auto;
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  border-radius: 1rem;
+  background: var(--paint-red);
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+}
+.photo-dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 260ms;
+}
+.photo-dialog::backdrop {
+  background: rgb(18 26 66 / 0.72);
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+.photo-dialog[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .photo-dialog[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  .photo-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
 /* The top of the home page: dawn over the Himalaya */
 .dawn {
   --range: clamp(132px, 20svh, 300px);
@@ -241,12 +283,12 @@ html.dark ::selection {
   }
 }
 
-/* Clouds keep to the open sky: beside the photo on a phone, right of the words
-   on anything wider, and thin out before they get there */
+/* Clouds keep to the open sky: above the words on a phone, right of them on
+   anything wider, and thin out before they get there */
 .clouds {
   position: absolute;
   inset: 0 0 auto;
-  height: 11rem;
+  height: 5.5rem;
   overflow: hidden;
   container-type: inline-size;
 }
@@ -260,22 +302,22 @@ html.dark ::selection {
   animation: cloud-drift var(--t) linear var(--d) infinite;
 }
 .cloud:nth-child(1) {
-  --w: 104px;
-  --y: 20%;
+  --w: 92px;
+  --y: 24%;
   --t: 46s;
   --d: -19s;
   --park: 62cqw;
 }
 .cloud:nth-child(2) {
-  --w: 64px;
-  --y: 52%;
+  --w: 56px;
+  --y: 50%;
   --t: 62s;
   --d: -24s;
   --park: 34cqw;
 }
 .cloud:nth-child(3) {
-  --w: 48px;
-  --y: 8%;
+  --w: 44px;
+  --y: 12%;
   --t: 78s;
   --d: -8s;
   --park: 6cqw;
@@ -297,6 +339,7 @@ html.dark ::selection {
   }
   .cloud:nth-child(1) {
     --w: clamp(120px, 15vw, 230px);
+    --y: 20%;
   }
   .cloud:nth-child(2) {
     --w: clamp(80px, 9vw, 140px);

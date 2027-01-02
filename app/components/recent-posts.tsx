@@ -10,7 +10,7 @@ export default function RecentPosts() {
   return (
     <section id="blog" className="mx-auto w-full max-w-5xl scroll-mt-20 px-4">
       <h2 className="font-heading text-4xl leading-tight md:text-5xl">
-        Notes from the road
+        Writing
       </h2>
       <div className="mt-6">
         {posts.map((post) => (

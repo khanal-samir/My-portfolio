@@ -1,6 +1,6 @@
 ---
-title: "PNC CSIT — School Management System"
-description: "Event-driven school management platform for Prithvi Narayan Campus, B.Sc. CSIT — role-based dashboards, real-time chat, background jobs, and an AWS ECS deployment with full CI/CD."
+title: "PNC CSIT: School Management System"
+description: "A management system for the B.Sc. CSIT programme at Prithvi Narayan Campus. Admins, teachers and students each get their own dashboard, with assignments, announcements and live chat."
 type: "Personal"
 order: 2
 github: "https://github.com/khanal-samir/SMS"
@@ -19,15 +19,15 @@ tech:
     "AWS",
     "Docker",
   ]
-image: "/og-images/projects/pnc-csit.png"
 sections:
-  - title: "Overview"
-    content: "SMS is a school management system for Prithvi Narayan Campus, B.Sc. CSIT, built as a Turborepo monorepo with a NestJS 11 API, a Next.js 15 web app, and shared Zod schema packages. It follows an event-driven architecture: announcements, emails, and notifications flow through Redis-backed queues instead of blocking requests."
-    image: "/og-images/projects/pnc-csit/dashboard.png"
-  - title: "Features"
-    content: "Role-based access control for admin, teacher, and student workflows with refresh/access token recycling and Google OAuth. Cron jobs schedule announcements, BullMQ queues with Redis handle email processing, Socket.IO powers the real-time chat system, and S3 stores documents and images. Assignments are displayed on a Kanban board, and admins get a full dashboard for users, semesters, batches, subjects, and resources."
-  - title: "Infrastructure"
-    content: "The backend ships as a Docker image and is deployed on AWS ECS with a proper CI/CD pipeline via GitHub Actions — build, test, push, and deploy on every merge."
+  - title: "What it does"
+    content: "Admins manage users, semesters, batches and subjects. Teachers post resources, set assignments and make announcements. Students follow their assignments on a Kanban board. All three can chat in real time."
+  - title: "How it is built"
+    content: "A Turborepo monorepo with a NestJS API, a Next.js web app and a shared package of Zod schemas, so both sides validate the same shapes. Emails go through a BullMQ queue on Redis, so a request never waits for the mail server. A cron job checks every minute for scheduled announcements to publish. Chat runs on Socket.IO, and files are stored in S3."
+  - title: "Sign-in and roles"
+    content: "Email and password or Google sign-in, with short-lived access tokens renewed by refresh tokens. What you can see and do depends on your role."
+  - title: "Deployment"
+    content: "Every merge to main runs lint, API tests and both builds in GitHub Actions. If they pass, the API is built into a Docker image and pushed to Amazon ECR. I deployed the backend on AWS ECS."
 ---
 
-Built with a monorepo architecture and event-driven design, SMS handles real-time features with Socket.IO and offloads heavy work to Redis-backed BullMQ queues.
+Built with NestJS, Next.js, PostgreSQL and Redis.

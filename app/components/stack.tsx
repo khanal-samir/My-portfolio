@@ -45,7 +45,7 @@ export default function Stack() {
     <section id="stack" className="mx-auto w-full max-w-5xl scroll-mt-20 px-4">
       <div className="flex min-h-12 flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <h2 className="font-heading text-4xl leading-tight md:text-5xl">
-          What I load up with
+          Tools I use
         </h2>
         {/* Both share one space, so nothing shifts as they swap */}
         {canDrag && (
