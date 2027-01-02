@@ -135,21 +135,6 @@ export const NearHills = () => (
   </Tiles>
 );
 
-/** The page itself, rising to meet the hills. */
-export const Foreground = () => (
-  <svg
-    viewBox="0 0 1440 60"
-    preserveAspectRatio="none"
-    className="block h-10 w-full sm:h-14"
-    aria-hidden
-  >
-    <path
-      d="M0 34C220 2 420 6 660 30s470 30 780-8V60H0Z"
-      fill="hsl(var(--background))"
-    />
-  </svg>
-);
-
 export function Cloud({ className }: { className: string }) {
   return (
     <svg viewBox="0 -8 200 99" className={className} aria-hidden>

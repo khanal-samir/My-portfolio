@@ -3,15 +3,9 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowDown } from "lucide-react";
-import { experiences, fullName, title } from "../lib/data";
-import {
-  Cloud,
-  FarHills,
-  Foreground,
-  NearHills,
-  Peaks,
-  Stars,
-} from "./scenery";
+import { experiences, fullName, socials, title } from "../lib/data";
+import HeroBus from "./hero-bus";
+import { Cloud, FarHills, NearHills, Peaks, Stars } from "./scenery";
 
 const current = experiences[0];
 
@@ -103,14 +97,14 @@ export default function Hero() {
       <Stars />
       <div
         data-layer="sun"
-        className="absolute bottom-[calc(var(--range)*0.42)] left-[72%] w-[calc(var(--range)*0.5)] md:left-[max(43%,50%-101px)]"
+        className="absolute bottom-[calc(var(--lane)+var(--range)*0.42)] left-[72%] w-[calc(var(--range)*0.5)] md:left-[max(43%,50%-101px)]"
       >
         <div className="dawn-sun aspect-square rounded-full bg-[var(--sun)] shadow-[0_0_0_18px_color-mix(in_srgb,var(--sun)_28%,transparent),0_0_0_44px_color-mix(in_srgb,var(--sun)_14%,transparent)]" />
       </div>
       {/* The fishtail summit stands clear of the photo */}
       <div
         data-layer="peaks"
-        className="absolute bottom-0 left-[calc(min(61%,50%+158px)-2666px)]"
+        className="absolute bottom-[var(--lane)] left-[calc(min(61%,50%+158px)-2666px)]"
       >
         <div
           className="dawn-rise"
@@ -119,7 +113,10 @@ export default function Hero() {
           <Peaks />
         </div>
       </div>
-      <div data-layer="far" className="absolute bottom-0 left-[-1800px]">
+      <div
+        data-layer="far"
+        className="absolute bottom-[var(--lane)] left-[-1800px]"
+      >
         <div
           className="dawn-rise"
           style={{ "--from": "18px" } as React.CSSProperties}
@@ -127,14 +124,17 @@ export default function Hero() {
           <FarHills />
         </div>
       </div>
-      <div data-layer="near" className="absolute bottom-0 left-[-1800px]">
+      <div
+        data-layer="near"
+        className="absolute bottom-[var(--lane)] left-[-1800px]"
+      >
         <NearHills />
       </div>
-      <div className="absolute inset-x-0 -bottom-px">
-        <Foreground />
+      <div className="hero-road">
+        <HeroBus />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col-reverse justify-center gap-5 px-4 pb-[calc(var(--range)*1.02)] pt-5 md:flex-row md:items-center md:justify-between md:gap-12 md:pb-[calc(var(--range)*0.84)] md:pt-10">
+      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col-reverse justify-center gap-5 px-4 pb-[calc(var(--lane)+var(--range)*1.02)] pt-5 md:flex-row md:items-center md:justify-between md:gap-12 md:pb-[calc(var(--lane)+var(--range)*0.84)] md:pt-10">
         <div>
           <h1 className="font-heading text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
             {fullName}
@@ -153,17 +153,25 @@ export default function Hero() {
             </a>
             .
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <a href="#projects" className="sign px-4 py-2 font-semibold">
               See my work
               <ArrowDown className="size-5" aria-hidden />
             </a>
-            <a
-              href="#contact"
-              className="sign sign-plain px-4 py-2 font-semibold"
-            >
-              Say hi
-            </a>
+            <span className="flex">
+              {socials.map(({ name, href, icon: Icon }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={name}
+                  className="flex size-11 items-center justify-center transition-transform duration-150 ease-out active:scale-95 [@media(hover:hover)]:hover:-translate-y-0.5"
+                >
+                  <Icon className="size-6" aria-hidden />
+                </a>
+              ))}
+            </span>
           </div>
         </div>
         <div className="relative w-28 shrink-0 md:w-60 lg:w-[clamp(15rem,34svh,19rem)]">

@@ -203,23 +203,9 @@ html.dark ::selection {
   opacity: 0.9;
 }
 
-/* A shoe on a string, nudged into a swing */
-.shoe {
-  transform-origin: 50% 0;
-  transform: rotate(4deg);
-  transition: transform 900ms cubic-bezier(0.3, 2.6, 0.5, 0.7);
-}
-
-.shoe[data-tipped] {
-  transform: rotate(-16deg);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .group:hover .lamp::after {
     opacity: 0.9;
-  }
-  .shoe-wrap:hover .shoe {
-    transform: rotate(-12deg);
   }
 }
 
@@ -239,7 +225,8 @@ html.dark ::selection {
 
 /* The top of the home page: dawn over the Himalaya */
 .dawn {
-  --range: clamp(150px, 26svh, 300px);
+  --range: clamp(132px, 20svh, 300px);
+  --lane: 44px;
   /* All the screen the navbar leaves */
   min-height: calc(100svh - 59px);
   background: linear-gradient(var(--sky-top), var(--sky-low) 72%);
@@ -247,7 +234,8 @@ html.dark ::selection {
 
 @media (min-width: 700px) {
   .dawn {
-    --range: clamp(200px, 42svh, 600px);
+    --range: clamp(180px, 36svh, 560px);
+    --lane: 64px;
   }
 }
 
@@ -268,6 +256,69 @@ html.dark ::selection {
     transform: translateY(var(--from));
   }
 }
+.bus-honk {
+  opacity: 0;
+}
+.bus-body {
+  transform-box: fill-box;
+}
+
+/* The road under the hills, and the bus going round and round on it */
+.hero-road {
+  position: absolute;
+  z-index: 1; /* Over the padding under the words, so the bus can be pressed */
+  inset: auto 0 0;
+  height: var(--lane);
+  border-block: 4px solid var(--ink);
+  background:
+    repeating-linear-gradient(
+        90deg,
+        rgb(253 249 239 / 0.75) 0 40px,
+        transparent 40px 76px
+      )
+      0 72% / 100% 4px no-repeat,
+    var(--road);
+}
+.hero-bus {
+  position: absolute;
+  bottom: 42%;
+  left: 0;
+  width: clamp(170px, 24vw, 330px);
+  cursor: pointer;
+  /* Where it stands when motion is turned down */
+  transform: translateX(6vw);
+  animation: bus-drive 10s linear infinite backwards;
+}
+.hero-bus .bus-wheel {
+  animation: bus-roll 900ms linear infinite;
+}
+.hero-bus .bus-body {
+  animation: bus-rumble 460ms ease-in-out infinite alternate;
+}
+@media (min-width: 700px) {
+  .hero-bus {
+    animation-duration: 14s;
+  }
+}
+@keyframes bus-drive {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+@keyframes bus-roll {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes bus-rumble {
+  to {
+    transform: translateY(-2px);
+  }
+}
+
 /* Intro: नमस्ते writes itself in, counter runs, curtain lifts. */
 .intro-out {
   animation: intro-out 0.7s cubic-bezier(0.76, 0, 0.24, 1) forwards;
@@ -283,8 +334,8 @@ html.dark ::selection {
 html:has(#intro) {
   overflow: hidden;
 }
-/* The sunrise waits until the curtain starts to lift */
-html:has(#intro:not(.intro-out)) :is(.dawn-sun, .dawn-rise) {
+/* The sunrise and the bus wait until the curtain starts to lift */
+html:has(#intro:not(.intro-out)) :is(.dawn-sun, .dawn-rise, .hero-bus) {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {

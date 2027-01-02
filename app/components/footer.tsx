@@ -1,6 +1,5 @@
 import { email, socials } from "../lib/data";
 import CopyEmail from "./copy-email";
-import Shoe from "./shoe";
 
 export default function Footer() {
   return (
@@ -65,18 +64,14 @@ export default function Footer() {
               aria-hidden
               className="h-16 w-20 rounded-b-xl bg-[#232842] sm:w-28"
             />
-            <Shoe />
             <span
               aria-hidden
               className="h-16 w-20 rounded-b-xl bg-[#232842] sm:w-28"
             />
           </div>
-          <div className="flex flex-col gap-2 py-8 text-white/85 sm:flex-row sm:justify-between">
+          <div className="flex flex-wrap justify-between gap-x-6 gap-y-2 py-8 text-white/85">
             <p>&copy; {new Date().getFullYear()} Samir Khanal</p>
-            <p className="max-w-[52ch] sm:text-right">
-              Nepali truck drivers hang a shoe on the back to keep envy away.
-              This one is for bugs.
-            </p>
+            <p lang="ne">नेपालबाट, मायाका साथ</p>
           </div>
         </div>
       </div>
