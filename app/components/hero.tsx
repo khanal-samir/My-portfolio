@@ -141,8 +141,8 @@ export default function Hero() {
           </h1>
           <p className="mt-2 font-heading text-xl sm:text-2xl">{title}</p>
           <p className="mt-4 max-w-[44ch] text-lg leading-8">
-            I build web apps with React, Next.js and NestJS, and move faster
-            with AI tools like Claude Code and Cursor. Currently at{" "}
+            I build web apps in TypeScript, and move faster with AI tools like
+            Claude Code and Cursor. Currently at{" "}
             <a
               href={current.website}
               target="_blank"
