@@ -16,8 +16,9 @@
     --radius: 0.75rem;
 
     /* Scenery */
-    --sky-top: #4f7db4;
-    --sky-low: #b9d9e6;
+    --sky-top: #a5cbe2;
+    --sky-low: #ffe2bd;
+    --sun: #ffb52e;
     --cloud: #f4666a;
     --cloud-lit: #ff9088;
     --peak: #3b86b3;
@@ -25,7 +26,6 @@
     --peak-lit: #ffd08a;
     --hill-far: #2f6b94;
     --hill-near: #2f6a4f;
-    --verge: #4b8a4f;
     --road: #3a4160;
     --night: 0;
   }
@@ -41,6 +41,7 @@
 
     --sky-top: #121a42;
     --sky-low: #4a4a86;
+    --sun: #f4ecd2;
     --cloud: #5d3f78;
     --cloud-lit: #7a4c84;
     --peak: #33508a;
@@ -48,7 +49,6 @@
     --peak-lit: #b9c8ee;
     --hill-far: #22386a;
     --hill-near: #1b3a47;
-    --verge: #234a47;
     --road: #20264a;
     --night: 1;
   }
@@ -65,32 +65,12 @@
     --paint-white: #fdf9ef;
     --ink: #18204a;
 
-    /* The hero, ridge and top-down trucks. The paint button swaps these. */
+    /* The truck seen from above, and the ridge */
     --truck-body: var(--paint-red);
-    --truck-trim: var(--paint-blue);
     --truck-panel: var(--paint-blue-deep);
-    --truck-lower: var(--paint-blue);
-    --truck-crest: var(--paint-green);
-    --truck-shadow: var(--paint-red);
 
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  }
-
-  html[data-paint="blue"] {
-    --truck-body: var(--paint-blue);
-    --truck-trim: var(--paint-red);
-    --truck-panel: var(--paint-red-deep);
-    --truck-lower: var(--paint-red);
-    --truck-shadow: var(--ink);
-  }
-
-  html[data-paint="green"] {
-    --truck-body: var(--paint-green);
-    --truck-panel: var(--paint-green-deep);
-    --truck-lower: var(--paint-red);
-    --truck-crest: var(--paint-red);
-    --truck-shadow: var(--ink);
   }
 
   /* Yatra One ships a single weight; never let the browser fake a bold. */
@@ -257,385 +237,58 @@ html.dark ::selection {
   transition: grid-template-rows 280ms var(--ease-out);
 }
 
-/* The truck arrives once per page load. The distance is in truck widths, so the
-   wheels' turn (distance over radius) is the same on every screen. */
-.drive-in {
-  animation: drive-in 1.6s var(--ease-out) backwards;
+/* The top of the home page: dawn over the Himalaya */
+.dawn {
+  --range: clamp(150px, 26svh, 300px);
+  /* All the screen the navbar leaves */
+  min-height: calc(100svh - 59px);
+  background: linear-gradient(var(--sky-top), var(--sky-low) 72%);
 }
-.spin-in {
-  animation: spin-in 1.6s var(--ease-out) backwards;
-}
-@keyframes drive-in {
-  from {
-    transform: translateX(-200%);
-  }
-}
-@keyframes spin-in {
-  from {
-    transform: rotate(-40rad);
+
+@media (min-width: 700px) {
+  .dawn {
+    --range: clamp(200px, 42svh, 600px);
   }
 }
 
-/* Too wide a screen for two truck widths to start it out of sight */
-@media (min-width: 1700px) {
-  @keyframes drive-in {
-    from {
-      transform: translateX(calc(-50vw - 60%));
-    }
+/* The sun comes up once, and the country settles in front of it */
+.dawn-sun {
+  animation: dawn-sun 1400ms var(--ease-out) backwards;
+}
+.dawn-rise {
+  animation: dawn-rise 900ms var(--ease-out) backwards;
+}
+@keyframes dawn-sun {
+  from {
+    transform: translateY(70%);
   }
 }
-
-/* The greeting is written stroke by stroke; without motion it is just there */
+@keyframes dawn-rise {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+/* Intro: नमस्ते writes itself in, counter runs, curtain lifts. */
+.intro-out {
+  animation: intro-out 0.7s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+@keyframes intro-out {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+html:has(#intro) {
+  overflow: hidden;
+}
+/* The sunrise waits until the curtain starts to lift */
+html:has(#intro:not(.intro-out)) :is(.dawn-sun, .dawn-rise) {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
-  svg[lang="ne"] path {
-    stroke-dasharray: none !important;
-    stroke-dashoffset: 0 !important;
-    opacity: 1 !important;
+  #intro {
+    display: none;
   }
-}
-
-/* The hero fills the first screen, so its parts grow with the height */
-.hero-scene {
-  --hero-truck: min(84vw, 720px, max(66svh, min(560px, 74svh)));
-  --greeting: min(62vw, 44svh, max(19rem, 38svh));
-  --greeting-top: 3%;
-}
-/* Tall phones have room for a bigger greeting under the buttons */
-@media (max-width: 639px) and (min-height: 700px) {
-  .hero-scene {
-    --greeting: min(78vw, 40svh);
-    --greeting-top: 128px;
-  }
-}
-
-/* The road along the bottom of the screen, with the truck standing on it */
-.dock {
-  --truck: 96px;
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 40;
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 3px solid var(--ink);
-  background: var(--road);
-  color: #fff;
-  visibility: hidden;
-  transform: translateY(calc(100% + 80px));
-  transition:
-    transform 220ms var(--ease-out),
-    visibility 0s 220ms;
-}
-.dock[data-shown] {
-  visibility: visible;
-  transform: none;
-  transition: transform 360ms var(--ease-out);
-}
-@media (min-width: 640px) {
-  .dock {
-    --truck: 150px;
-  }
-}
-/* The page ends above the road, not under it */
-body:has(.dock)::after {
-  content: "";
-  display: block;
-  height: calc(60px + env(safe-area-inset-bottom));
-  background: var(--road);
-}
-.dock-stop {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  min-width: 0;
-  height: 56px;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 8px;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 20px;
-  white-space: nowrap;
-}
-.dock-stop[aria-current] {
-  color: var(--paint-gold);
-}
-.dock-stop:focus-visible {
-  outline: 3px solid var(--paint-gold);
-  outline-offset: -3px;
-}
-.dock-dot {
-  position: absolute;
-  top: 13px;
-  left: 50%;
-  width: 10px;
-  height: 4px;
-  margin-left: -5px;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 0.6);
-}
-@media (min-width: 640px) {
-  .dock-stop {
-    font-size: 0.9375rem;
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .dock-stop:hover {
-    color: var(--paint-gold);
-  }
-}
-.dock-truck {
-  position: absolute;
-  bottom: calc(100% - 15px);
-  left: 0;
-  width: var(--truck);
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-}
-.dock-truck:active {
-  cursor: grabbing;
-}
-
-/* Overhead stop signs. Only the one at the current stop can be pressed. */
-.road-sign {
-  border-radius: 10px;
-  border: 3px solid var(--ink);
-  background: var(--paint-blue-deep);
-  color: var(--paint-white);
-  box-shadow:
-    inset 0 0 0 3px var(--paint-gold),
-    0 5px 0 transparent;
-  pointer-events: none;
-  transition:
-    transform 140ms var(--ease-out),
-    box-shadow 140ms var(--ease-out),
-    background-color 140ms ease,
-    color 140ms ease;
-}
-.road-sign-arrow {
-  display: none;
-}
-.road-sign[data-active="true"] {
-  background: var(--paint-gold);
-  color: var(--ink);
-  box-shadow:
-    inset 0 0 0 3px var(--paint-white),
-    0 5px 0 var(--ink);
-  pointer-events: auto;
-}
-.road-sign[data-active="true"] .road-sign-arrow {
-  display: block;
-}
-.road-sign[data-active="true"]:active {
-  transform: translateY(5px);
-  box-shadow:
-    inset 0 0 0 3px var(--paint-white),
-    0 0 0 var(--ink);
-}
-
-/* Held down, not clicked */
-.drive-button {
-  -webkit-touch-callout: none;
-}
-.drive-button[data-held] {
-  transform: translateY(4px);
-  box-shadow: 0 0 0 var(--ink);
-}
-
-/* The horn asks for attention while goats block the way */
-.horn[data-nudge] {
-  outline: 3px solid var(--paint-white);
-  outline-offset: 2px;
-  animation: nudge 900ms var(--ease-in-out) 3;
-}
-@keyframes nudge {
-  40% {
-    scale: 1.09;
-  }
-}
-
-.goat-head {
-  transform-box: view-box;
-  transform-origin: 26px 28px;
-  transition: transform 160ms var(--ease-out);
-}
-.goat[data-graze="true"] .goat-head {
-  transform: rotate(-34deg);
-}
-.herd[data-state="go"] .goat-head {
-  transform: none;
-}
-.herd[data-state="go"] .goat {
-  animation: trot 1.5s var(--ease-in-out) forwards;
-}
-.herd[data-state="gone"] {
-  display: none;
-}
-/* Look up, hop, then trot off */
-@keyframes trot {
-  14% {
-    transform: translate(0, 0);
-  }
-  22% {
-    transform: translate(0, -18px);
-  }
-  30% {
-    transform: translate(4px, 0);
-  }
-  42% {
-    transform: translate(28px, -9px);
-  }
-  52% {
-    transform: translate(52px, -4px);
-  }
-  64% {
-    transform: translate(86px, -22px);
-  }
-  76% {
-    transform: translate(124px, -20px);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(220px, -48px) scale(0.8);
-    opacity: 0;
-  }
-}
-
-/* Loading manifest: the truck's paperwork, opened from a job on the road */
-.manifest {
-  margin-top: 12px;
-  overflow: hidden;
-  border: 3px solid var(--ink);
-  border-radius: 10px;
-  background: var(--paint-white);
-  color: var(--ink);
-}
-.manifest-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 4px solid var(--paint-gold);
-  background: var(--truck-body);
-  color: var(--paint-white);
-}
-.manifest-top .sign {
-  color: var(--ink);
-}
-/* Rubber stamp */
-.manifest-stamp {
-  display: inline-block;
-  margin-top: 6px;
-  transform: rotate(-2deg);
-  border: 2px solid;
-  border-radius: 4px;
-  padding: 0 6px;
-  font-size: 13px;
-  font-weight: 700;
-}
-.manifest-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-block: 2px solid var(--ink);
-  text-align: center;
-}
-.manifest-stats > div {
-  padding: 4px;
-}
-.manifest-stats > div + div {
-  border-left: 2px dashed var(--ink);
-}
-.manifest-stats dt {
-  font-size: 12px;
-  font-weight: 600;
-}
-.manifest-stats dd {
-  font-family: var(--font-heading);
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
-}
-.manifest-head,
-.manifest-row {
-  display: grid;
-  grid-template-columns: 1.1fr 1.6fr 1fr 0.8fr;
-  align-items: center;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.manifest-head {
-  border-bottom: 2px solid var(--ink);
-  background: var(--paint-gold);
-  font-weight: 700;
-}
-/* Scrolling carries on to the page at either end, which is the default */
-.manifest-scroll {
-  position: relative;
-  height: 300px;
-  overflow-y: auto;
-  overflow-anchor: none;
-  border-bottom: 2px solid var(--ink);
-  scrollbar-width: thin;
-  scrollbar-color: var(--ink) transparent;
-}
-.manifest-scroll:focus-visible {
-  outline-offset: -3px;
-}
-.manifest-scroll > div {
-  position: relative;
-  overflow: hidden;
-}
-.manifest-row {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 30px;
-  border-bottom: 1px solid rgb(24 32 74 / 0.18);
-  white-space: nowrap;
-  contain: strict;
-}
-.manifest-row[data-odd] {
-  background: #f1e9d6;
-}
-.manifest-head span,
-.manifest-row > span {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 0 6px;
-  line-height: 29px;
-}
-.manifest-head span:last-child,
-.manifest-row > span:last-child {
-  text-align: right;
-}
-.manifest-row [data-state] {
-  font-weight: 700;
-}
-.manifest-row [data-state="0"] {
-  color: var(--paint-red-deep);
-}
-.manifest-row [data-state="1"] {
-  color: var(--paint-green);
-}
-.manifest-row [data-state="2"] {
-  color: var(--paint-blue);
-}
-/* Wet paint on a cell that has just changed */
-.manifest-row i {
-  position: absolute;
-  inset: 2px;
-  z-index: -1;
-  background: var(--paint-gold);
-  opacity: 0;
-}
-.manifest-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  padding: 10px 12px 12px;
-}
-.manifest-foot p {
-  flex: 1 1 12rem;
-  font-size: 13px;
-  line-height: 1.4;
 }

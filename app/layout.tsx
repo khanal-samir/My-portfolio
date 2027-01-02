@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Mukta, Yatra_One } from "next/font/google";
 import "./globals.css";
+import Intro from "@/app/components/intro";
 import Navbar from "@/app/components/navbar";
 import Footer from "@/app/components/footer";
 import ThemeProvider from "@/app/providers";
@@ -43,18 +44,16 @@ export default function RootLayout({
       <body
         className={`${yatra.variable} ${mukta.variable} ${jetbrainsMono.variable} font-body relative min-h-screen overflow-x-clip text-[17px] antialiased`}
       >
-        {/* Before first paint, so a repainted truck never flashes red */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var p=localStorage.getItem("paint");if(p==="blue"||p==="green")document.documentElement.dataset.paint=p}catch(e){}`,
-          }}
-        />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
+          <noscript>
+            <style>{"#intro{display:none}"}</style>
+          </noscript>
+          <Intro />
           <Navbar />
           <main>{children}</main>
           <Footer />
